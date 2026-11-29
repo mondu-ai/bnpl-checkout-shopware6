@@ -222,6 +222,46 @@
         </input-field>
 
         <input-field type="bool">
+            <name>buyerOnboardingEnabled</name>
+            <label>Enable Mondu buyer onboarding</label>
+            <label lang="de-DE">Mondu-Käufer-Onboarding aktivieren</label>
+            <label lang="nl-NL">Mondu-koperonboarding inschakelen</label>
+            <label lang="fr-FR">Activer l'inscription acheteur Mondu</label>
+
+            <defaultValue>0</defaultValue>
+            <helpText>Adds a "Mondu" page to the customer account, where business customers apply for a Mondu account. Approved customers see their purchasing limit, and their orders are linked to their Mondu account.</helpText>
+            <helpText lang="de-DE">Fügt dem Kundenkonto eine Seite „Mondu“ hinzu, auf der Geschäftskunden ein Mondu-Konto beantragen. Freigegebene Kunden sehen ihr Einkaufslimit, und ihre Bestellungen werden mit ihrem Mondu-Konto verknüpft.</helpText>
+            <helpText lang="nl-NL">Voegt een pagina "Mondu" toe aan het klantaccount, waar zakelijke klanten een Mondu-account aanvragen. Goedgekeurde klanten zien hun aankooplimiet en hun bestellingen worden aan hun Mondu-account gekoppeld.</helpText>
+            <helpText lang="fr-FR">Ajoute une page « Mondu » au compte client, où les clients professionnels demandent un compte Mondu. Les clients acceptés voient leur limite d'achat et leurs commandes sont liées à leur compte Mondu.</helpText>
+        </input-field>
+
+        <input-field type="single-select">
+            <name>buyerOnboardingType</name>
+            <label>Buyer onboarding type</label>
+            <label lang="de-DE">Art des Käufer-Onboardings</label>
+            <label lang="nl-NL">Type koperonboarding</label>
+            <label lang="fr-FR">Type d'inscription acheteur</label>
+
+            <defaultValue>hosted_onboarding</defaultValue>
+            <options>
+                <option>
+                    <id>hosted_onboarding</id>
+                    <name>Buyer onboarding</name>
+                    <name lang="de-DE">Käufer-Onboarding</name>
+                    <name lang="nl-NL">Koperonboarding</name>
+                    <name lang="fr-FR">Inscription acheteur</name>
+                </option>
+                <option>
+                    <id>trade_account</id>
+                    <name>Digital Trade Account</name>
+                    <name lang="de-DE">Digitales Handelskonto</name>
+                    <name lang="nl-NL">Digitale handelsrekening</name>
+                    <name lang="fr-FR">Compte commercial numérique</name>
+                </option>
+            </options>
+        </input-field>
+
+        <input-field type="bool">
             <name>extendedLogs</name>
             <label>Extended logs</label>
             <label lang="de-DE">Erweiterte Protokollierung</label>

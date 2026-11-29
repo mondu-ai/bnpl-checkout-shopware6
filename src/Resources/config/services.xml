@@ -27,6 +27,7 @@
             <argument key="$eventDispatcher" type="service" id="event_dispatcher"/>
             <argument key="$languageLocaleProvider" type="service" id="Shopware\Core\System\Locale\LanguageLocaleCodeProvider"/>
             <argument key="$netTermOfferService" type="service" id="Mondu\MonduPayment\Components\Checkout\Service\NetTermOfferService"/>
+            <argument key="$buyerOnboardingService" type="service" id="Mondu\MonduPayment\Components\BuyerOnboarding\Service\BuyerOnboardingService"/>
             <tag name="shopware.payment.method" />
         </service>
 
@@ -40,6 +41,7 @@
             <argument key="$logger" type="service" id="monolog.logger.mondu"/>
             <argument key="$languageLocaleProvider" type="service" id="Shopware\Core\System\Locale\LanguageLocaleCodeProvider"/>
             <argument key="$netTermOfferService" type="service" id="Mondu\MonduPayment\Components\Checkout\Service\NetTermOfferService"/>
+            <argument key="$buyerOnboardingService" type="service" id="Mondu\MonduPayment\Components\BuyerOnboarding\Service\BuyerOnboardingService"/>
             <tag name="shopware.payment.method" />
         </service>
 
@@ -53,6 +55,7 @@
             <argument key="$logger" type="service" id="monolog.logger.mondu"/>
             <argument key="$languageLocaleProvider" type="service" id="Shopware\Core\System\Locale\LanguageLocaleCodeProvider"/>
             <argument key="$netTermOfferService" type="service" id="Mondu\MonduPayment\Components\Checkout\Service\NetTermOfferService"/>
+            <argument key="$buyerOnboardingService" type="service" id="Mondu\MonduPayment\Components\BuyerOnboarding\Service\BuyerOnboardingService"/>
             <tag name="shopware.payment.method" />
         </service>
 
@@ -66,6 +69,7 @@
             <argument key="$logger" type="service" id="monolog.logger.mondu"/>
             <argument key="$languageLocaleProvider" type="service" id="Shopware\Core\System\Locale\LanguageLocaleCodeProvider"/>
             <argument key="$netTermOfferService" type="service" id="Mondu\MonduPayment\Components\Checkout\Service\NetTermOfferService"/>
+            <argument key="$buyerOnboardingService" type="service" id="Mondu\MonduPayment\Components\BuyerOnboarding\Service\BuyerOnboardingService"/>
             <tag name="shopware.payment.method" />
         </service>
 
@@ -79,6 +83,7 @@
             <argument key="$logger" type="service" id="monolog.logger.mondu"/>
             <argument key="$languageLocaleProvider" type="service" id="Shopware\Core\System\Locale\LanguageLocaleCodeProvider"/>
             <argument key="$netTermOfferService" type="service" id="Mondu\MonduPayment\Components\Checkout\Service\NetTermOfferService"/>
+            <argument key="$buyerOnboardingService" type="service" id="Mondu\MonduPayment\Components\BuyerOnboarding\Service\BuyerOnboardingService"/>
             <tag name="shopware.payment.method" />
         </service>
 
@@ -135,6 +140,7 @@
             <tag name="kernel.event_subscriber" />
             <argument key="$paymentMethodFilterService" type="service" id="Mondu\MonduPayment\Components\Checkout\Service\PaymentMethodFilterService"/>
             <argument key="$netTermOfferService" type="service" id="Mondu\MonduPayment\Components\Checkout\Service\NetTermOfferService"/>
+            <argument key="$buyerOnboardingService" type="service" id="Mondu\MonduPayment\Components\BuyerOnboarding\Service\BuyerOnboardingService"/>
         </service>
 
         <service id="Mondu\MonduPayment\Components\Checkout\Decorator\CheckoutGatewayRouteDecorator"

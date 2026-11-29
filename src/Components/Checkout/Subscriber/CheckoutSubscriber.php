@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Mondu\MonduPayment\Components\Checkout\Subscriber;
 
+use Mondu\MonduPayment\Components\BuyerOnboarding\Service\BuyerOnboardingService;
 use Mondu\MonduPayment\Components\Checkout\Service\NetTermOfferService;
 use Mondu\MonduPayment\Components\Checkout\Service\PaymentMethodFilterService;
 use Mondu\MonduPayment\Components\PaymentMethod\Util\MethodHelper;
@@ -21,9 +22,15 @@ class CheckoutSubscriber implements EventSubscriberInterface
      */
     public const NET_TERMS_EXTENSION = 'monduNetTerms';
 
+    /**
+     * Page extension with the amount an approved Mondu buyer can still spend.
+     */
+    public const BUYER_LIMIT_EXTENSION = 'monduBuyerLimit';
+
     public function __construct(
         private readonly PaymentMethodFilterService $paymentMethodFilterService,
-        private readonly NetTermOfferService $netTermOfferService
+        private readonly NetTermOfferService $netTermOfferService,
+        private readonly ?BuyerOnboardingService $buyerOnboardingService = null
     ) {}
 
     public static function getSubscribedEvents(): array
@@ -47,6 +54,7 @@ class CheckoutSubscriber implements EventSubscriberInterface
 
         $this->filterPaymentMethods($event);
         $this->addNetTerms($event);
+        $this->addBuyerLimit($event);
     }
 
     /**
@@ -112,4 +120,33 @@ class CheckoutSubscriber implements EventSubscriberInterface
         $page->addExtension(self::NET_TERMS_EXTENSION, new ArrayStruct($offers));
     }
 
+    /**
+     * Adds the available purchasing limit of an approved Mondu buyer for the payment method template.
+     */
+    private function addBuyerLimit(PageLoadedEvent $event): void
+    {
+        $salesChannelContext = $event->getSalesChannelContext();
+        $customer = $salesChannelContext->getCustomer();
+        if ($this->buyerOnboardingService === null || $customer === null) {
+            return;
+        }
+
+        try {
+            $buyer = $this->buyerOnboardingService->getBuyer(
+                $customer->getId(),
+                $salesChannelContext->getSalesChannelId(),
+                $salesChannelContext->getContext()
+            );
+        } catch (\Throwable $e) {
+            return;
+        }
+
+        if ($buyer === null || !$buyer->isAccepted() || $buyer->getMaxPurchaseValueCents() === null) {
+            return;
+        }
+
+        $event->getPage()->addExtension(self::BUYER_LIMIT_EXTENSION, new ArrayStruct([
+            'maxPurchaseValueCents' => $buyer->getMaxPurchaseValueCents(),
+        ]));
+    }
 }

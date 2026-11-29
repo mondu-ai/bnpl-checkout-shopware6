@@ -131,13 +131,10 @@ function storeApiHeaders(key: string) {
   return { 'sw-access-key': key, Accept: 'application/json', 'Content-Type': 'application/json' }
 }
 
-export async function registerAndCheckout(
-  page: Page,
-  email: string,
-  paymentMethodName: RegExp,
-  countryIso: string = 'DE',
-  beforeSubmit?: (page: Page) => Promise<void>
-): Promise<string> {
+/**
+ * Registers a business customer (Mondu GmbH, Berlin) through the Store API and logs it in.
+ */
+export async function registerBusinessCustomer(page: Page, email: string, countryIso: string = 'DE'): Promise<void> {
   const apiKey = await getStoreApiKey()
   const ctx = await playwrightRequest.newContext()
 
@@ -202,6 +199,16 @@ export async function registerAndCheckout(
   if (page.url().includes('/account/login')) {
     throw new Error(`Login failed for ${email}. URL: ${page.url()}`)
   }
+}
+
+export async function registerAndCheckout(
+  page: Page,
+  email: string,
+  paymentMethodName: RegExp,
+  countryIso: string = 'DE',
+  beforeSubmit?: (page: Page) => Promise<void>
+): Promise<string> {
+  await registerBusinessCustomer(page, email, countryIso)
 
   // Add product to cart
   await page.goto(`${SHOP_URL}${PRODUCT_URL}`)
