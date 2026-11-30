@@ -329,12 +329,14 @@ class BuyerOnboardingService
             return;
         }
 
-        $data = [
-            'purchasingLimitCents' => $this->toCents($limit['purchasing_limit_cents'] ?? null),
-            'balanceCents' => $this->toCents($limit['balance_cents'] ?? null),
-            'maxPurchaseValueCents' => $this->toCents($limit['max_purchase_value_cents'] ?? null),
-            'purchasingLimitUpdatedAt' => new \DateTime(),
-        ];
+        // A missing or invalid amount keeps the stored one.
+        $data = ['purchasingLimitUpdatedAt' => new \DateTime()];
+        foreach (['purchasing_limit_cents' => 'purchasingLimitCents', 'balance_cents' => 'balanceCents', 'max_purchase_value_cents' => 'maxPurchaseValueCents'] as $key => $field) {
+            $cents = $this->toCents($limit[$key] ?? null);
+            if ($cents !== null) {
+                $data[$field] = $cents;
+            }
+        }
         if (isset($limit['eligible_terms']) && is_array($limit['eligible_terms'])) {
             $data['eligibleTerms'] = $limit['eligible_terms'];
         }
