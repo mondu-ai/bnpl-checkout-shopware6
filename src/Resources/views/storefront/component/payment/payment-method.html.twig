@@ -5,7 +5,8 @@
         or payment.shortname == 'mondu_sepa_handler'
         or payment.shortname == 'mondu_installment_handler'
         or payment.shortname == 'mondu_installment_by_invoice_handler'
-        or payment.shortname == 'mondu_pay_now_handler') %}
+        or payment.shortname == 'mondu_pay_now_handler'
+        or payment.shortname == 'mondu_billing_statement_handler') %}
 
         {# get current language (e.g. 'de', 'en', 'nl') #}
         {% set isoCode = context.languageInfo.localeCode|lower|split('-') %}
@@ -18,7 +19,8 @@
             'mondu_sepa_handler': 'sepa_white_rectangle.png',
             'mondu_installment_handler': 'installments_white_rectangle.png',
             'mondu_installment_by_invoice_handler': 'installments_white_rectangle.png',
-            'mondu_pay_now_handler': 'instant_pay_white_rectangle.png'
+            'mondu_pay_now_handler': 'instant_pay_white_rectangle.png',
+            'mondu_billing_statement_handler': 'pay_on_account_white_rectangle.png'
         } %}
 
         {% set logoFilename = logoMap[payment.shortname] ?? 'invoice_white_rectangle.png' %}
@@ -41,7 +43,8 @@
         or payment.shortname == 'mondu_sepa_handler'
         or payment.shortname == 'mondu_installment_handler'
         or payment.shortname == 'mondu_installment_by_invoice_handler'
-        or payment.shortname == 'mondu_pay_now_handler')
+        or payment.shortname == 'mondu_pay_now_handler'
+        or payment.shortname == 'mondu_billing_statement_handler')
         and payment.id is same as(selectedPaymentMethodId) %}
 
         <div class="payment-method-description">

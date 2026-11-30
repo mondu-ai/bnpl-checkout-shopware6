@@ -87,6 +87,20 @@
             <tag name="shopware.payment.method" />
         </service>
 
+        <service id="Mondu\MonduPayment\Components\PaymentMethod\PaymentHandler\MonduBillingStatementHandler">
+            <argument type="service" id="Shopware\Core\Checkout\Order\Aggregate\OrderTransaction\OrderTransactionStateHandler"/>
+            <argument type="service" id="mondu.mondu_api"/>
+            <argument key="$productRepository" type="service" id="product.repository"/>
+            <argument key="$orderDataRepository" type="service" id="mondu_order_data.repository"/>
+            <argument key="$configService" type="service" id="mondu.mondu_config"/>
+            <argument key="$orderLinesService" type="service" id="Mondu\MonduPayment\Services\OrderServices\AbstractOrderLinesService"/>
+            <argument key="$logger" type="service" id="monolog.logger.mondu"/>
+            <argument key="$languageLocaleProvider" type="service" id="Shopware\Core\System\Locale\LanguageLocaleCodeProvider"/>
+            <argument key="$netTermOfferService" type="service" id="Mondu\MonduPayment\Components\Checkout\Service\NetTermOfferService"/>
+            <argument key="$buyerOnboardingService" type="service" id="Mondu\MonduPayment\Components\BuyerOnboarding\Service\BuyerOnboardingService"/>
+            <tag name="shopware.payment.method" />
+        </service>
+
         <service id="mondu.mondu_api" class="Mondu\MonduPayment\Components\MonduApi\Service\MonduClient" public="true">
             <argument type="service" id="mondu.mondu_config"/>
             <argument key="$logger" type="service" id="monolog.logger.mondu"/>
@@ -128,6 +142,7 @@
             <argument key="$configService" type="service" id="mondu.mondu_config"/>
             <argument key="$monduOperationService" type="service" id="Mondu\MonduPayment\Components\MonduApi\Service\MonduOperationService"/>
             <argument key="$logger" type="service" id="monolog.logger.mondu"/>
+            <argument key="$buyerOnboardingService" type="service" id="Mondu\MonduPayment\Components\BuyerOnboarding\Service\BuyerOnboardingService"/>
         </service>
 
         <service id="Mondu\MonduPayment\Components\Checkout\Service\NetTermOfferService">

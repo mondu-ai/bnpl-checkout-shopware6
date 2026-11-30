@@ -343,9 +343,10 @@ class MonduClient
     /**
      * @return array|null The purchasing_limit object of the buyer, null when the request failed
      */
-    public function getPurchasingLimit(string $buyerUuid): ?array
+    public function getPurchasingLimit(string $buyerUuid, ?float $timeoutSeconds = null): ?array
     {
-        $response = $this->sendRequest('buyers/' . rawurlencode($buyerUuid) . '/purchasing_limit');
+        $options = $timeoutSeconds !== null ? ['timeout' => $timeoutSeconds, 'connect_timeout' => $timeoutSeconds] : [];
+        $response = $this->sendRequest('buyers/' . rawurlencode($buyerUuid) . '/purchasing_limit', 'GET', [], false, $options);
 
         return is_array($response['purchasing_limit'] ?? null) ? $response['purchasing_limit'] : null;
     }
@@ -366,12 +367,12 @@ class MonduClient
         }
     }
 
-    public function sendRequest($url, $method = 'GET', $body = [], $allowAlreadySubscribed = false)
+    public function sendRequest($url, $method = 'GET', $body = [], $allowAlreadySubscribed = false, array $options = [])
     {
         $request = $this->getRequestObject($url, $method, $body);
 
         try {
-            $response = $this->restClient->send($request);
+            $response = $this->restClient->send($request, $options);
 
             return json_decode($response->getBody()->getContents(), true);
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Mondu\MonduPayment\Components\Checkout\Service;
 
+use Mondu\MonduPayment\Components\BuyerOnboarding\Service\BuyerOnboardingService;
 use Mondu\MonduPayment\Components\MonduApi\Service\MonduOperationService;
 use Mondu\MonduPayment\Components\PaymentMethod\Util\MethodHelper;
 use Mondu\MonduPayment\Components\PluginConfig\Service\ConfigService;
@@ -15,13 +16,15 @@ use Shopware\Core\System\SalesChannel\SalesChannelContext;
  * - Allowed methods from Mondu API
  * - API token validation
  * - Hide Mondu for B2C (private account type)
+ * - Pay on account only for approved buyers whose eligible terms include it
  */
 class PaymentMethodFilterService
 {
     public function __construct(
         private readonly ConfigService $configService,
         private readonly MonduOperationService $monduOperationService,
-        private readonly LoggerInterface $logger
+        private readonly LoggerInterface $logger,
+        private readonly ?BuyerOnboardingService $buyerOnboardingService = null
     ) {}
 
     /**
@@ -46,6 +49,13 @@ class PaymentMethodFilterService
 
         if (!$configService->getApiTokenValid()) {
             $disallowedPaymentMethods = $allPaymentMethods;
+        }
+
+        $payOnAccount = BuyerOnboardingService::PAY_ON_ACCOUNT_METHOD;
+        if (!in_array($payOnAccount, $disallowedPaymentMethods, true)
+            && !$this->buyerOnboardingService?->canPayOnAccount($context->getCustomer(), $salesChannelId, $context->getContext())
+        ) {
+            $disallowedPaymentMethods[] = $payOnAccount;
         }
 
         return array_map(
