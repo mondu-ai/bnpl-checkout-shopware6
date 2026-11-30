@@ -26,7 +26,7 @@
 
                         <form method="post" action="{{ path('frontend.account.mondu.apply') }}" class="account-mondu-apply-form">
                             <p class="small text-muted">
-                                {{ 'monduBuyer.apply.gdprNotice'|trans({'%url%': 'https://www.mondu.ai/de/datenschutzgrundverordnung-kaeufer/'})|raw }}
+                                {{ 'monduBuyer.apply.gdprNotice'|trans({'%url%': 'https://www.mondu.ai/de/datenschutzgrundverordnung-kaeufer/'})|sw_sanitize }}
                             </p>
 
                             <div class="form-check mb-3">
