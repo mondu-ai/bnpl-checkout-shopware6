@@ -17,6 +17,7 @@ use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\EqualsFilter;
 use Shopware\Core\Framework\Uuid\Uuid;
 use Shopware\Core\System\SalesChannel\SalesChannelContext;
+use Symfony\Contracts\Service\ResetInterface;
 
 /**
  * Mondu buyer onboarding of customers: applications, states from webhooks and purchasing limits.
@@ -26,7 +27,7 @@ use Shopware\Core\System\SalesChannel\SalesChannelContext;
  * with the buyer uuid, and every write touches only its own columns, because the webhooks of one
  * onboarding arrive within a second.
  */
-class BuyerOnboardingService
+class BuyerOnboardingService implements ResetInterface
 {
     /** Languages the Mondu onboarding page supports; other locales get Mondu's default, English. */
     private const SUPPORTED_LANGUAGES = ['en', 'de', 'nl', 'fr', 'el', 'es'];
@@ -45,6 +46,13 @@ class BuyerOnboardingService
 
     /** Upper bound of the INT columns that hold the amounts. */
     private const MAX_CENTS = 2147483647;
+
+    /**
+     * Pay on account decisions of this request, so a slow Mondu API is waited for once per page.
+     *
+     * @var array<string, bool>
+     */
+    private array $payOnAccountDecisions = [];
 
     public function __construct(
         private readonly EntityRepository $buyerRepository,
@@ -314,6 +322,18 @@ class BuyerOnboardingService
             return false;
         }
 
+        $key = $customer->getId() . '_' . $salesChannelId;
+
+        return $this->payOnAccountDecisions[$key] ??= $this->decidePayOnAccount($customer, $salesChannelId, $context);
+    }
+
+    public function reset(): void
+    {
+        $this->payOnAccountDecisions = [];
+    }
+
+    private function decidePayOnAccount(CustomerEntity $customer, string $salesChannelId, Context $context): bool
+    {
         try {
             $buyer = $this->getBuyer($customer->getId(), $salesChannelId, $context);
             if ($buyer === null || !$buyer->isAccepted() || !$buyer->getBuyerUuid()) {
