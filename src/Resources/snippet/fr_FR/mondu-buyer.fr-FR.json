@@ -1,0 +1,44 @@
+{
+    "monduBuyer": {
+        "title": "Compte Mondu",
+        "sidebarLink": "Compte Mondu",
+        "apply": {
+            "intro": "Demandez un compte Mondu pour utiliser des moyens de paiement B2B flexibles lors de la commande.",
+            "tradeAccountIntro": "Ouvrez un compte commercial numérique et payez plusieurs commandes avec un seul relevé de facturation.",
+            "previouslyDeclined": "Votre demande précédente a été refusée. Vous pouvez faire une nouvelle demande ci-dessous.",
+            "gdprNotice": "Vous trouverez des informations sur le traitement de vos données personnelles par Mondu GmbH <a href=\"%url%\" target=\"_blank\" rel=\"noopener\">ici</a>.",
+            "consentLabel": "J'accepte le traitement de mes données personnelles par Mondu GmbH",
+            "button": "Faire une demande"
+        },
+        "state": {
+            "pending": "En attente",
+            "approved": "Accepté"
+        },
+        "pending": {
+            "title": "Demande en cours d'examen",
+            "text": "Votre demande est en cours d'examen. Cela prend généralement jusqu'à 48 heures. Vous serez informé dès qu'une décision sera prise."
+        },
+        "approved": {
+            "limitTitle": "Limite d'achat",
+            "totalLimit": "Limite totale",
+            "balance": "Solde impayé",
+            "available": "Disponible pour les achats",
+            "eligibleTitle": "Moyens de paiement disponibles",
+            "paymentMethod": "Moyen de paiement",
+            "netTerms": "Délai de paiement (jours)",
+            "lastUpdated": "Dernière mise à jour : %date%"
+        },
+        "flash": {
+            "consentRequired": "Veuillez accepter le traitement des données avant de faire une demande.",
+            "alreadyApproved": "Vous avez déjà un compte Mondu accepté.",
+            "alreadyInReview": "Votre demande est déjà en cours d'examen.",
+            "error": "Une erreur s'est produite lors du traitement de votre demande. Veuillez réessayer.",
+            "submitted": "Votre demande a été envoyée. Vous serez informé dès qu'elle aura été examinée.",
+            "cancelled": "La demande a été annulée.",
+            "declined": "Votre demande a été refusée."
+        },
+        "checkout": {
+            "availableLimit": "Votre limite d'achat Mondu disponible : %amount%"
+        }
+    }
+}

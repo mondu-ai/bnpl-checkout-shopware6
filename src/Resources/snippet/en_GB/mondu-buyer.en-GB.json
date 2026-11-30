@@ -1,0 +1,44 @@
+{
+    "monduBuyer": {
+        "title": "Mondu account",
+        "sidebarLink": "Mondu account",
+        "apply": {
+            "intro": "Apply for a Mondu account to use flexible B2B payment methods at checkout.",
+            "tradeAccountIntro": "Get a Digital Trade Account and pay for multiple orders with a single billing statement.",
+            "previouslyDeclined": "Your previous application was declined. You can apply again below.",
+            "gdprNotice": "Information on the processing of your personal data by Mondu GmbH can be found <a href=\"%url%\" target=\"_blank\" rel=\"noopener\">here</a>.",
+            "consentLabel": "I consent to the processing of my personal data by Mondu GmbH",
+            "button": "Apply now"
+        },
+        "state": {
+            "pending": "Pending",
+            "approved": "Approved"
+        },
+        "pending": {
+            "title": "Application under review",
+            "text": "Your application is being reviewed. This typically takes up to 48 hours. You will be notified once a decision is made."
+        },
+        "approved": {
+            "limitTitle": "Purchasing limit",
+            "totalLimit": "Total limit",
+            "balance": "Outstanding balance",
+            "available": "Available for purchases",
+            "eligibleTitle": "Eligible payment methods",
+            "paymentMethod": "Payment method",
+            "netTerms": "Net terms (days)",
+            "lastUpdated": "Last updated: %date%"
+        },
+        "flash": {
+            "consentRequired": "Please accept the data processing consent before applying.",
+            "alreadyApproved": "You already have an approved Mondu account.",
+            "alreadyInReview": "Your application is already being reviewed.",
+            "error": "An error occurred while processing your application. Please try again.",
+            "submitted": "Your application has been submitted. You will be notified once it is reviewed.",
+            "cancelled": "The application was cancelled.",
+            "declined": "Your application was declined."
+        },
+        "checkout": {
+            "availableLimit": "Your available Mondu purchasing limit: %amount%"
+        }
+    }
+}

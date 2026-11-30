@@ -36,5 +36,28 @@ class ConfigSubscriber implements EventSubscriberInterface
                 $this->webhookService->setSalesChannelId($salesChannelId)->register();    
             }
         }
-    }   
+
+        // Existing installations registered their webhooks before buyer onboarding existed,
+        // so turning the feature on registers the buyer topics.
+        if ($event->getKey() === 'Mond1SW6.config.buyerOnboardingEnabled' && $event->getValue()) {
+            $salesChannelId = $event->getSalesChannelId();
+            $this->registerBuyerTopics($salesChannelId);
+
+            if ($salesChannelId === null) {
+                foreach ($this->configService->getSalesChannelIdsWithOwnApiToken() as $channelId) {
+                    $this->registerBuyerTopics($channelId);
+                }
+            }
+        }
+    }
+
+    private function registerBuyerTopics(?string $salesChannelId): void
+    {
+        $config = $this->configService->setSalesChannelId($salesChannelId);
+        if (!$config->getApiToken() || !$config->getApiTokenValid()) {
+            return;
+        }
+
+        $this->webhookService->setSalesChannelId($salesChannelId)->registerBuyerTopics();
+    }
 }

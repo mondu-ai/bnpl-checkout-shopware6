@@ -1,0 +1,44 @@
+{
+    "monduBuyer": {
+        "title": "Mondu-Konto",
+        "sidebarLink": "Mondu-Konto",
+        "apply": {
+            "intro": "Beantragen Sie ein Mondu-Konto, um flexible B2B-Zahlungsmethoden an der Kasse zu nutzen.",
+            "tradeAccountIntro": "Erhalten Sie ein digitales Handelskonto und bezahlen Sie mehrere Bestellungen mit einer einzigen Sammelrechnung.",
+            "previouslyDeclined": "Ihr vorheriger Antrag wurde abgelehnt. Sie können unten einen neuen Antrag stellen.",
+            "gdprNotice": "Informationen zur Verarbeitung Ihrer personenbezogenen Daten durch die Mondu GmbH finden Sie <a href=\"%url%\" target=\"_blank\" rel=\"noopener\">hier</a>.",
+            "consentLabel": "Ich stimme der Verarbeitung meiner personenbezogenen Daten durch die Mondu GmbH zu",
+            "button": "Jetzt beantragen"
+        },
+        "state": {
+            "pending": "Ausstehend",
+            "approved": "Freigegeben"
+        },
+        "pending": {
+            "title": "Antrag wird geprüft",
+            "text": "Ihr Antrag wird geprüft. Dies dauert in der Regel bis zu 48 Stunden. Sie werden benachrichtigt, sobald eine Entscheidung getroffen wurde."
+        },
+        "approved": {
+            "limitTitle": "Einkaufslimit",
+            "totalLimit": "Gesamtlimit",
+            "balance": "Offener Betrag",
+            "available": "Verfügbar für Einkäufe",
+            "eligibleTitle": "Verfügbare Zahlungsarten",
+            "paymentMethod": "Zahlungsart",
+            "netTerms": "Zahlungsziel (Tage)",
+            "lastUpdated": "Zuletzt aktualisiert: %date%"
+        },
+        "flash": {
+            "consentRequired": "Bitte akzeptieren Sie die Datenschutzbestimmungen, bevor Sie den Antrag stellen.",
+            "alreadyApproved": "Sie haben bereits ein freigegebenes Mondu-Konto.",
+            "alreadyInReview": "Ihr Antrag wird bereits geprüft.",
+            "error": "Bei der Bearbeitung Ihres Antrags ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.",
+            "submitted": "Ihr Antrag wurde eingereicht. Sie werden benachrichtigt, sobald er geprüft wurde.",
+            "cancelled": "Der Antrag wurde abgebrochen.",
+            "declined": "Ihr Antrag wurde abgelehnt."
+        },
+        "checkout": {
+            "availableLimit": "Ihr verfügbares Mondu-Einkaufslimit: %amount%"
+        }
+    }
+}

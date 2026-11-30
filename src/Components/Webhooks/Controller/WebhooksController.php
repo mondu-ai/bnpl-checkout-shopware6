@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Mondu\MonduPayment\Components\Webhooks\Controller;
 
 use Shopware\Core\Framework\Context;
+use Mondu\MonduPayment\Components\BuyerOnboarding\Model\BuyerEntity;
+use Mondu\MonduPayment\Components\BuyerOnboarding\Service\BuyerOnboardingService;
 use Mondu\MonduPayment\Components\PluginConfig\Service\ConfigService;
 use Mondu\MonduPayment\Components\Webhooks\Service\WebhookService;
 use Shopware\Storefront\Controller\StorefrontController;
@@ -23,7 +25,8 @@ class WebhooksController extends StorefrontController
     public function __construct(
         ConfigService $configService,
         WebhookService $webhookService,
-        LoggerInterface $logger
+        LoggerInterface $logger,
+        private readonly BuyerOnboardingService $buyerOnboardingService
     ) {
         $this->configService = $configService;
         $this->webhookService = $webhookService;
@@ -42,7 +45,9 @@ class WebhooksController extends StorefrontController
                 'topic' => $params['topic'] ?? 'unknown',
                 'order_uuid' => $params['order_uuid'] ?? null,
                 'external_reference_id' => $params['external_reference_id'] ?? null,
-                'order_state' => $params['order_state'] ?? null
+                'order_state' => $params['order_state'] ?? null,
+                'buyer_uuid' => $params['buyer']['uuid'] ?? null,
+                'buyer_state' => $params['buyer']['state'] ?? null,
             ]);
         }
 
@@ -78,6 +83,18 @@ class WebhooksController extends StorefrontController
         $topic = $params['topic'];
 
         switch ($topic) {
+            case 'buyer/accepted':
+                [$resBody, $resStatus] = $this->buyerOnboardingService->handleStateWebhook($params, BuyerEntity::STATE_ACCEPTED, $context);
+                break;
+            case 'buyer/pending':
+                [$resBody, $resStatus] = $this->buyerOnboardingService->handleStateWebhook($params, BuyerEntity::STATE_PENDING, $context);
+                break;
+            case 'buyer/declined':
+                [$resBody, $resStatus] = $this->buyerOnboardingService->handleStateWebhook($params, BuyerEntity::STATE_DECLINED, $context);
+                break;
+            case 'buyer/limit_updated':
+                [$resBody, $resStatus] = $this->buyerOnboardingService->handleLimitWebhook($params, $context);
+                break;
             case 'order/confirmed':
                 [$resBody, $resStatus] = $this->webhookService->handleConfirmed($params, $context);
                 break;

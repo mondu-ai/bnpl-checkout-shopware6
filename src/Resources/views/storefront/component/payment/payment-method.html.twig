@@ -4,6 +4,11 @@
     {% if payment.shortname == 'mondu_handler' or payment.shortname == 'mondu_sepa_handler' or payment.shortname == 'mondu_installment_handler' or payment.shortname == 'mondu_installment_by_invoice_handler' or payment.shortname == 'mondu_pay_now_handler' %}
       <div class="payment-method-description">
         <strong>{{ payment.translated.name }}</strong>
+        {% if page.extensions.monduBuyerLimit is defined and payment.id is same as(selectedPaymentMethodId) %}
+            <p class="mondu-buyer-limit-info alert alert-success py-1 px-2 mt-2 mb-0 small">
+                {{ 'monduBuyer.checkout.availableLimit'|trans({'%amount%': (page.extensions.monduBuyerLimit.get('maxPurchaseValueCents') / 100)|currency('EUR')})|sw_sanitize }}
+            </p>
+        {% endif %}
         {% if payment.translated.description %}
             {% set paymentDescription = payment.translated.description|replace({ "[url=": "<a target=\"_blank\" href=\"", "]": "\" >", "[/url]": "</a>" }) %}
 

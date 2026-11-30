@@ -23,6 +23,7 @@ use Mondu\MonduPayment\Components\PaymentMethod\Util\MethodHelper;
 use Mondu\MonduPayment\Components\PluginConfig\Service\ConfigService;
 use Shopware\Core\Checkout\Cart\Cart;
 use Shopware\Core\Framework\Context;
+use Mondu\MonduPayment\Components\BuyerOnboarding\Service\BuyerOnboardingService;
 use Shopware\Core\Framework\Struct\Struct;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\EqualsFilter;
@@ -62,7 +63,8 @@ class MonduHandler extends AbstractPaymentHandler
         private readonly EntityRepository $orderTransactionRepository,
         private readonly LoggerInterface $logger,
         private readonly EventDispatcherInterface $eventDispatcher,
-        private readonly NetTermOfferService $netTermOfferService
+        private readonly NetTermOfferService $netTermOfferService,
+        private readonly ?BuyerOnboardingService $buyerOnboardingService = null
     ) {}
 
     public function supports(
@@ -415,7 +417,7 @@ class MonduHandler extends AbstractPaymentHandler
             'declined_url' => $returnUrl . '&payment=declined',
             'external_reference_id' => $externalReferenceId,
             'gross_amount_cents' => round($order->getPrice()->getTotalPrice() * 100),
-            'buyer' => $this->buildBuyerPayload($order, $addressLine1, $addressLine2),
+            'buyer' => $this->buildBuyerPayload($order, $addressLine1, $addressLine2, $context),
             'billing_address' => [
                 'address_line1' => $addressLine1,
                 'address_line2' => $addressLine2,
@@ -478,7 +480,7 @@ class MonduHandler extends AbstractPaymentHandler
         return in_array($language, self::SUPPORTED_LANGUAGES, true) ? $language : null;
     }
 
-    private function buildBuyerPayload($order, string $addressLine1, ?string $addressLine2): array
+    private function buildBuyerPayload($order, string $addressLine1, ?string $addressLine2, Context $context): array
     {
         $orderCustomer = $order->getOrderCustomer();
         $billingAddress = $order->getBillingAddress();
@@ -509,6 +511,16 @@ class MonduHandler extends AbstractPaymentHandler
         }
         if ($vatId !== null && $vatId !== '') {
             $buyer['vat_number'] = (string) $vatId;
+        }
+
+        // An approved Mondu buyer orders on their Mondu account.
+        $buyerUuid = $this->buyerOnboardingService?->getAcceptedBuyerUuid(
+            $orderCustomer->getCustomerId(),
+            $order->getSalesChannelId(),
+            $context
+        );
+        if ($buyerUuid !== null) {
+            $buyer['uuid'] = $buyerUuid;
         }
 
         return $buyer;

@@ -1,0 +1,20 @@
+<?xml version="1.0" ?>
+<container xmlns="http://symfony.com/schema/dic/services"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           xsi:schemaLocation="http://symfony.com/schema/dic/services http://symfony.com/schema/dic/services/services-1.0.xsd">
+    <services>
+        <defaults autowire="true"/>
+
+        <service id="Mondu\MonduPayment\Components\BuyerOnboarding\Model\BuyerDefinition">
+            <tag name="shopware.entity.definition" entity="mondu_buyer"/>
+        </service>
+
+        <service id="Mondu\MonduPayment\Components\BuyerOnboarding\Service\BuyerOnboardingService">
+            <argument key="$buyerRepository" type="service" id="mondu_buyer.repository"/>
+            <argument key="$connection" type="service" id="Doctrine\DBAL\Connection"/>
+            <argument key="$monduClient" type="service" id="mondu.mondu_api"/>
+            <argument key="$configService" type="service" id="mondu.mondu_config"/>
+            <argument key="$logger" type="service" id="monolog.logger.mondu"/>
+        </service>
+    </services>
+</container>

@@ -159,6 +159,33 @@ class ConfigService
     }
 
     /**
+     * Sales channels that set an API token of their own instead of inheriting the global one.
+     *
+     * @return string[]
+     */
+    public function getSalesChannelIdsWithOwnApiToken(): array
+    {
+        $globalToken = $this->systemConfigService->get('Mond1SW6.config.apiToken');
+
+        $channels = $this->salesChannelRepository
+            ->searchIds(new Criteria(), new Context(new SystemSource()))
+            ->getIds();
+
+        $ids = [];
+        foreach ($channels as $channelId) {
+            if (!is_string($channelId)) {
+                continue;
+            }
+            $token = $this->systemConfigService->get('Mond1SW6.config.apiToken', $channelId);
+            if ($token && $token !== $globalToken) {
+                $ids[] = $channelId;
+            }
+        }
+
+        return $ids;
+    }
+
+    /**
      * @return false|mixed|string
      */
     public function getApiTokenValid(): mixed
@@ -263,6 +290,26 @@ class ConfigService
         'direct_debit' => 'availableNetTermsDirectDebit',
         'pay_now' => 'availableNetTermsPayNow',
     ];
+
+    /**
+     * Whether customers can apply for a Mondu account from the customer account.
+     */
+    public function isBuyerOnboardingEnabled(): bool
+    {
+        $config = $this->getPluginConfiguration();
+
+        return (bool) ($config['buyerOnboardingEnabled'] ?? false);
+    }
+
+    /**
+     * The Mondu onboarding the customer applies for: hosted_onboarding or trade_account.
+     */
+    public function getBuyerOnboardingType(): string
+    {
+        $config = $this->getPluginConfiguration();
+
+        return ($config['buyerOnboardingType'] ?? '') === 'trade_account' ? 'trade_account' : 'hosted_onboarding';
+    }
 
     /**
      * Net terms the merchant enabled for the storefront checkout of one Mondu payment method.

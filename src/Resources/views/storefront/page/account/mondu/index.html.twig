@@ -1,0 +1,118 @@
+{% sw_extends '@Storefront/storefront/page/account/_page.html.twig' %}
+
+{% block page_account_main_content %}
+    {% set buyerState = monduBuyer ? monduBuyer.state : 'none' %}
+    {% set isTradeAccount = monduOnboardingType == 'trade_account' %}
+
+    <div class="account-mondu-buyer">
+        <div class="account-welcome">
+            <h1>{{ 'monduBuyer.title'|trans|sw_sanitize }}</h1>
+        </div>
+
+        {% if buyerState in ['none', 'initiated', 'declined'] %}
+            {% block page_account_mondu_apply %}
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <img src="{{ asset('bundles/mond1sw6/images/mondu_big.svg', 'asset') }}" alt="Mondu" class="mb-3" style="height: 32px;">
+
+                        <p>{{ (isTradeAccount ? 'monduBuyer.apply.tradeAccountIntro' : 'monduBuyer.apply.intro')|trans|sw_sanitize }}</p>
+
+                        {% if buyerState == 'declined' %}
+                            {% sw_include '@Storefront/storefront/utilities/alert.html.twig' with {
+                                type: 'warning',
+                                content: 'monduBuyer.apply.previouslyDeclined'|trans|sw_sanitize
+                            } %}
+                        {% endif %}
+
+                        <form method="post" action="{{ path('frontend.account.mondu.apply') }}" class="account-mondu-apply-form">
+                            <p class="small text-muted">
+                                {{ 'monduBuyer.apply.gdprNotice'|trans({'%url%': 'https://www.mondu.ai/de/datenschutzgrundverordnung-kaeufer/'})|raw }}
+                            </p>
+
+                            <div class="form-check mb-3">
+                                <input type="checkbox" class="form-check-input" id="monduGdprConsent" name="gdprConsent" value="1" required>
+                                <label class="form-check-label" for="monduGdprConsent">
+                                    {{ 'monduBuyer.apply.consentLabel'|trans|sw_sanitize }}
+                                </label>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary" id="monduApplyButton">
+                                {{ 'monduBuyer.apply.button'|trans|sw_sanitize }}
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            {% endblock %}
+        {% elseif buyerState == 'pending' %}
+            {% block page_account_mondu_pending %}
+                <div class="card mb-4 account-mondu-pending">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <img src="{{ asset('bundles/mond1sw6/images/mondu_big.svg', 'asset') }}" alt="Mondu" style="height: 32px;">
+                            <span class="badge bg-warning text-dark">{{ 'monduBuyer.state.pending'|trans|sw_sanitize }}</span>
+                        </div>
+                        <h2 class="h5">{{ 'monduBuyer.pending.title'|trans|sw_sanitize }}</h2>
+                        <p class="mb-0">{{ 'monduBuyer.pending.text'|trans|sw_sanitize }}</p>
+                    </div>
+                </div>
+            {% endblock %}
+        {% elseif buyerState == 'accepted' %}
+            {% block page_account_mondu_approved %}
+                <div class="card mb-4 account-mondu-approved">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <img src="{{ asset('bundles/mond1sw6/images/mondu_big.svg', 'asset') }}" alt="Mondu" style="height: 32px;">
+                            <span class="badge bg-success">{{ 'monduBuyer.state.approved'|trans|sw_sanitize }}</span>
+                        </div>
+
+                        {% if monduBuyer.companyName %}
+                            <p class="fw-bold account-mondu-company">{{ monduBuyer.companyName }}</p>
+                        {% endif %}
+
+                        <h2 class="h5">{{ 'monduBuyer.approved.limitTitle'|trans|sw_sanitize }}</h2>
+                        <div class="row account-mondu-limits">
+                            {% for item in [
+                                {label: 'monduBuyer.approved.totalLimit', cents: monduBuyer.purchasingLimitCents},
+                                {label: 'monduBuyer.approved.balance', cents: monduBuyer.balanceCents},
+                                {label: 'monduBuyer.approved.available', cents: monduBuyer.maxPurchaseValueCents}
+                            ] %}
+                                <div class="col-md-4 mb-2">
+                                    <div class="small text-muted">{{ item.label|trans|sw_sanitize }}</div>
+                                    <div class="fs-5 fw-bold account-mondu-limit-value">
+                                        {{ item.cents is null ? '-' : (item.cents / 100)|currency('EUR') }}
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+
+                        {% if monduBuyer.eligibleTerms %}
+                            <h2 class="h5 mt-3">{{ 'monduBuyer.approved.eligibleTitle'|trans|sw_sanitize }}</h2>
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>{{ 'monduBuyer.approved.paymentMethod'|trans|sw_sanitize }}</th>
+                                        <th>{{ 'monduBuyer.approved.netTerms'|trans|sw_sanitize }}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for term in monduBuyer.eligibleTerms %}
+                                        <tr>
+                                            <td>{{ term.payment_method }}</td>
+                                            <td>{{ term.net_terms is iterable ? term.net_terms|join(', ') : '' }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        {% endif %}
+
+                        {% if monduBuyer.purchasingLimitUpdatedAt %}
+                            <p class="small text-muted mb-0">
+                                {{ 'monduBuyer.approved.lastUpdated'|trans({'%date%': monduBuyer.purchasingLimitUpdatedAt|format_datetime('short', 'short', locale=app.request.locale)}) }}
+                            </p>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endblock %}
+        {% endif %}
+    </div>
+{% endblock %}

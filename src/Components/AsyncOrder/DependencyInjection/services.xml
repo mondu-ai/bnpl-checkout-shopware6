@@ -24,6 +24,7 @@
         <service id="Mondu\MonduPayment\Components\AsyncOrder\Service\AsyncOrderPayloadBuilder">
             <argument key="$orderLinesService" type="service" id="Mondu\MonduPayment\Services\OrderServices\AbstractOrderLinesService"/>
             <argument key="$configService" type="service" id="mondu.mondu_config"/>
+            <argument key="$buyerOnboardingService" type="service" id="Mondu\MonduPayment\Components\BuyerOnboarding\Service\BuyerOnboardingService"/>
         </service>
 
         <service id="Mondu\MonduPayment\Components\AsyncOrder\Service\AsyncOrderStateSync">

@@ -56,6 +56,7 @@ class Database extends AbstractBootstrap
         $this->removeAsyncOrderStates();
         $this->connection->{$method}('DROP TABLE IF EXISTS `mondu_order_data`');
         $this->connection->{$method}('DROP TABLE IF EXISTS `mondu_invoice_data`');
+        $this->connection->{$method}('DROP TABLE IF EXISTS `mondu_buyer`');
 
         //Search for config keys that contain the bundle's name
         /** @var EntityRepository $systemConfigRepository */
