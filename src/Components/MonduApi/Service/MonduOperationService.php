@@ -40,7 +40,8 @@ class MonduOperationService
 
     public function getAllowedPaymentMethods($salesChannelId = null): array
     {
-        $cacheItem = $this->cache->getItem('mondu_payment_methods');
+        // Sales channels may use their own API token, so each one caches its own list.
+        $cacheItem = $this->cache->getItem('mondu_payment_methods_' . ($salesChannelId ?: 'default'));
         if ($cacheItem->isHit()) {
             return $cacheItem->get();
         }

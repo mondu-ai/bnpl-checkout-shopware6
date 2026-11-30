@@ -71,7 +71,7 @@ class AsyncOrderFieldsTest extends TestCase
 
     public function testPayNowIsNotOfferedForAdminOrders(): void
     {
-        static::assertSame(['pay_now'], AsyncOrderFields::ADMIN_EXCLUDED_METHODS);
+        static::assertSame(['pay_now', 'billing_statement'], AsyncOrderFields::ADMIN_EXCLUDED_METHODS);
     }
 
     public function testTheCompanyComesFromTheCustomerOrTheBillingAddress(): void

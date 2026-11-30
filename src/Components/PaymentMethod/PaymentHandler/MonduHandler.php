@@ -297,6 +297,20 @@ class MonduHandler extends AbstractPaymentHandler
         $orderTransaction = $this->getOrderTransaction($transaction->getOrderTransactionId(), $context);
         $order = $orderTransaction->getOrder();
         $salesChannelId = $order->getSalesChannelId();
+
+        // Pay on account works only on the Mondu account of an approved buyer.
+        if (($orderData['payment_method'] ?? null) === BuyerOnboardingService::PAY_ON_ACCOUNT_METHOD
+            && empty($orderData['buyer']['uuid'])
+        ) {
+            $this->logger->error('mondu.ERROR: Pay on account without an approved Mondu buyer', [
+                'order_number' => $order->getOrderNumber(),
+            ]);
+            throw PaymentException::asyncProcessInterrupted(
+                $transaction->getOrderTransactionId(),
+                'Pay on account needs an approved Mondu account'
+            );
+        }
+
         $monduOrder = $this->monduClient->setSalesChannelId($salesChannelId)->createOrder($orderData);
 
         if ($monduOrder === null || !isset($monduOrder['hosted_checkout_url'])) {

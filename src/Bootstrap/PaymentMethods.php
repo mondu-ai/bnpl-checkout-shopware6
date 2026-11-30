@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Mondu\MonduPayment\Bootstrap;
 
+use Mondu\MonduPayment\Components\PaymentMethod\PaymentHandler\MonduBillingStatementHandler;
 use Mondu\MonduPayment\Components\PaymentMethod\PaymentHandler\MonduHandler;
 use Mondu\MonduPayment\Components\PaymentMethod\PaymentHandler\MonduInstallmentByInvoiceHandler;
 use Mondu\MonduPayment\Components\PaymentMethod\PaymentHandler\MonduSepaHandler;
@@ -22,6 +23,7 @@ class PaymentMethods extends AbstractBootstrap
         MonduInstallmentHandler::class => 'installments_white_rectangle.png',
         MonduInstallmentByInvoiceHandler::class => 'installments_white_rectangle.png',
         MonduPayNowHandler::class => 'instant_pay_white_rectangle.png',
+        MonduBillingStatementHandler::class => 'pay_on_account_white_rectangle.png',
     ];
 
     public const PAYMENT_METHODS = [
@@ -147,6 +149,26 @@ class PaymentMethods extends AbstractBootstrap
                 'fr-FR' => [
                     'name' => 'Virement instantané',
                     'description' => '',
+                ]
+            ],
+        ],
+        MonduBillingStatementHandler::class => [
+            'handlerIdentifier' => MonduBillingStatementHandler::class,
+            'technicalName' => 'mondu_billing_statement_payment',
+            'name' => 'Kauf auf Rechnung (Sammelrechnung)',
+            'afterOrderEnabled' => true,
+            'translations' => [
+                'de-DE' => [
+                    'name' => 'Kauf auf Rechnung (Sammelrechnung)'
+                ],
+                'en-GB' => [
+                    'name' => 'Pay on account'
+                ],
+                'nl-NL' => [
+                    'name' => 'Betalen op rekening'
+                ],
+                'fr-FR' => [
+                    'name' => 'Paiement sur compte'
                 ]
             ],
         ],

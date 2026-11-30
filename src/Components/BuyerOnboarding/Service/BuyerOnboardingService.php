@@ -37,6 +37,12 @@ class BuyerOnboardingService
     /** Stored limits older than this are fetched again when the customer opens the account page. */
     private const LIMIT_MAX_AGE_SECONDS = 300;
 
+    /** Mondu name of the Pay on account payment method. */
+    public const PAY_ON_ACCOUNT_METHOD = 'billing_statement';
+
+    /** Checkout waits at most this long for fresh limits before it decides with the stored ones. */
+    private const CHECKOUT_LIMIT_TIMEOUT_SECONDS = 3.0;
+
     /** Upper bound of the INT columns that hold the amounts. */
     private const MAX_CENTS = 2147483647;
 
@@ -299,6 +305,44 @@ class BuyerOnboardingService
     }
 
     /**
+     * Whether the customer may pay on account: an approved Mondu buyer whose eligible terms include it.
+     * Stale eligible terms are fetched again first; when that fails, the stored ones decide.
+     */
+    public function canPayOnAccount(?CustomerEntity $customer, string $salesChannelId, Context $context): bool
+    {
+        if ($customer === null || $customer->getGuest()) {
+            return false;
+        }
+
+        try {
+            $buyer = $this->getBuyer($customer->getId(), $salesChannelId, $context);
+            if ($buyer === null || !$buyer->isAccepted() || !$buyer->getBuyerUuid()) {
+                return false;
+            }
+
+            if ($this->isLimitStale($buyer)) {
+                $this->refreshPurchasingLimit((string) $buyer->getBuyerUuid(), $salesChannelId, $context, self::CHECKOUT_LIMIT_TIMEOUT_SECONDS);
+                $buyer = $this->getBuyer($customer->getId(), $salesChannelId, $context) ?? $buyer;
+            }
+        } catch (\Throwable $e) {
+            $this->logger->warning('mondu.WARNING: Could not check Pay on account for the customer', [
+                'customer_id' => $customer->getId(),
+                'error' => $e->getMessage(),
+            ]);
+
+            return false;
+        }
+
+        foreach ($buyer->getEligibleTerms() ?? [] as $term) {
+            if (is_array($term) && ($term['payment_method'] ?? null) === self::PAY_ON_ACCOUNT_METHOD) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Fetches the limits again when the stored ones are older than five minutes.
      */
     public function refreshLimitIfStale(BuyerEntity $buyer, Context $context): void
@@ -307,20 +351,26 @@ class BuyerOnboardingService
             return;
         }
 
-        $updatedAt = $buyer->getPurchasingLimitUpdatedAt();
-        if ($updatedAt !== null && $updatedAt->getTimestamp() > time() - self::LIMIT_MAX_AGE_SECONDS) {
+        if (!$this->isLimitStale($buyer)) {
             return;
         }
 
         $this->refreshPurchasingLimit((string) $buyer->getBuyerUuid(), $buyer->getSalesChannelId(), $context);
     }
 
+    private function isLimitStale(BuyerEntity $buyer): bool
+    {
+        $updatedAt = $buyer->getPurchasingLimitUpdatedAt();
+
+        return $updatedAt === null || $updatedAt->getTimestamp() <= time() - self::LIMIT_MAX_AGE_SECONDS;
+    }
+
     /**
      * Stores the current limits of the Mondu buyer for every customer of that buyer.
      */
-    public function refreshPurchasingLimit(string $buyerUuid, string $salesChannelId, Context $context): void
+    public function refreshPurchasingLimit(string $buyerUuid, string $salesChannelId, Context $context, ?float $timeoutSeconds = null): void
     {
-        $limit = $this->monduClient->setSalesChannelId($salesChannelId)->getPurchasingLimit($buyerUuid);
+        $limit = $this->monduClient->setSalesChannelId($salesChannelId)->getPurchasingLimit($buyerUuid, $timeoutSeconds);
         if ($limit === null) {
             $this->logger->warning('mondu.WARNING: Could not fetch the purchasing limit, keeping the stored one', [
                 'buyer_uuid' => $buyerUuid,
