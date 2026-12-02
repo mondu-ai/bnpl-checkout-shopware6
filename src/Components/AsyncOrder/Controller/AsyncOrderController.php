@@ -9,14 +9,17 @@ use Mondu\MonduPayment\Components\AsyncOrder\AsyncOrderFields;
 use Mondu\MonduPayment\Components\AsyncOrder\Service\AsyncOrderFieldStorage;
 use Mondu\MonduPayment\Components\AsyncOrder\Service\BackendOrdersService;
 use Mondu\MonduPayment\Components\AsyncOrder\Service\PaymentTermsService;
+use Mondu\MonduPayment\Components\BuyerOnboarding\Service\BuyerOnboardingService;
 use Mondu\MonduPayment\Components\PaymentMethod\Util\MethodHelper;
 use Shopware\Core\Checkout\Customer\Aggregate\CustomerAddress\CustomerAddressEntity;
+use Shopware\Core\Checkout\Customer\CustomerEntity;
 use Shopware\Core\Checkout\Payment\PaymentMethodCollection;
 use Shopware\Core\Checkout\Payment\PaymentMethodEntity;
 use Shopware\Core\Framework\Context;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\EqualsAnyFilter;
+use Shopware\Core\System\SalesChannel\Context\SalesChannelContextPersister;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -34,7 +37,10 @@ class AsyncOrderController extends AbstractController
         private readonly PaymentTermsService $paymentTermsService,
         private readonly AsyncOrderFieldStorage $fieldStorage,
         private readonly EntityRepository $paymentMethodRepository,
-        private readonly EntityRepository $customerAddressRepository
+        private readonly EntityRepository $customerAddressRepository,
+        private readonly EntityRepository $customerRepository,
+        private readonly SalesChannelContextPersister $contextPersister,
+        private readonly BuyerOnboardingService $buyerOnboardingService
     ) {}
 
     /**
@@ -58,7 +64,11 @@ class AsyncOrderController extends AbstractController
         foreach ($monduMethods as $paymentMethod) {
             $monduName = MethodHelper::shortNameToMonduName($paymentMethod->getShortName());
 
-            if (!$active || in_array($monduName, AsyncOrderFields::ADMIN_EXCLUDED_METHODS, true)) {
+            if (!$active
+                || in_array($monduName, AsyncOrderFields::ADMIN_EXCLUDED_METHODS, true)
+                || ($monduName === BuyerOnboardingService::PAY_ON_ACCOUNT_METHOD
+                    && !$this->canPayOnAccount($contextToken, $salesChannelId, $context))
+            ) {
                 $hiddenIds[] = $paymentMethod->getId();
             }
             if ($paymentMethod->getId() === $paymentMethodId) {
@@ -73,7 +83,12 @@ class AsyncOrderController extends AbstractController
             'method' => $method,
         ];
 
-        if (!$active || $method === null || in_array($method, AsyncOrderFields::ADMIN_EXCLUDED_METHODS, true)) {
+        if (!$active
+            || $method === null
+            || in_array($method, AsyncOrderFields::ADMIN_EXCLUDED_METHODS, true)
+            || $method === BuyerOnboardingService::PAY_ON_ACCOUNT_METHOD
+        ) {
+            // Pay on account has no fields to fill in: the buyer's billing setup decides the term.
             return new JsonResponse($data);
         }
 
@@ -152,5 +167,26 @@ class AsyncOrderController extends AbstractController
         $address = $this->customerAddressRepository->search($criteria, $context)->first();
 
         return $address;
+    }
+
+    /**
+     * Whether the customer of the order being created may pay on account. The admin keeps
+     * the customer in the context it creates the order in.
+     */
+    private function canPayOnAccount(?string $contextToken, ?string $salesChannelId, Context $context): bool
+    {
+        if ($contextToken === null || $salesChannelId === null) {
+            return false;
+        }
+
+        $customerId = $this->contextPersister->load($contextToken, $salesChannelId)['customerId'] ?? null;
+        if (!is_string($customerId) || $customerId === '') {
+            return false;
+        }
+
+        $customer = $this->customerRepository->search(new Criteria([$customerId]), $context)->first();
+
+        return $customer instanceof CustomerEntity
+            && $this->buyerOnboardingService->canPayOnAccount($customer, $salesChannelId, $context);
     }
 }
