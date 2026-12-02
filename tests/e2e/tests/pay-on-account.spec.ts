@@ -2,7 +2,7 @@ import { test, expect, Page, request as playwrightRequest } from '@playwright/te
 import * as crypto from 'crypto'
 import { SHOP_URL, adminHeaders, generateEmail, getAdminToken, registerBusinessCustomer } from './helpers'
 
-// Pay on account is offered only to an approved Mondu buyer whose eligible terms include it.
+// Pay on account is offered only to an approved Mondu buyer onboarded through the Digital Trade Account.
 // These tests cover the customers who must not see it. The sandbox merchant does not have the
 // method, so the positive path needs a merchant with Pay on account enabled.
 
@@ -93,7 +93,7 @@ test.describe.serial('Pay on account', () => {
     expect(await offeredMethodIds(page)).not.toContain(methodId)
   })
 
-  test('an approved buyer without Pay on account in the eligible terms does not get it', async ({ page }) => {
+  test('an accepted webhook without an onboarding started in the shop does not grant it', async ({ page }) => {
     const email = generateEmail()
     await registerBusinessCustomer(page, email)
     const ref = await externalReferenceId(email)

@@ -41,14 +41,14 @@ class BuyerOnboardingService implements ResetInterface
     /** Mondu name of the Pay on account payment method. */
     public const PAY_ON_ACCOUNT_METHOD = 'billing_statement';
 
-    /** Checkout waits at most this long for fresh limits before it decides with the stored ones. */
-    private const CHECKOUT_LIMIT_TIMEOUT_SECONDS = 3.0;
+    /** Only buyers onboarded through the Digital Trade Account may pay on account. */
+    public const PAY_ON_ACCOUNT_ONBOARDING_TYPE = 'trade_account';
 
     /** Upper bound of the INT columns that hold the amounts. */
     private const MAX_CENTS = 2147483647;
 
     /**
-     * Pay on account decisions of this request, so a slow Mondu API is waited for once per page.
+     * Pay on account decisions of this request, so the buyer is read once per page.
      *
      * @var array<string, bool>
      */
@@ -313,8 +313,8 @@ class BuyerOnboardingService implements ResetInterface
     }
 
     /**
-     * Whether the customer may pay on account: an approved Mondu buyer whose eligible terms include it.
-     * Stale eligible terms are fetched again first; when that fails, the stored ones decide.
+     * Whether the customer may pay on account: an approved Mondu buyer onboarded through the
+     * Digital Trade Account. A buyer from hosted onboarding does not get it.
      */
     public function canPayOnAccount(?CustomerEntity $customer, string $salesChannelId, Context $context): bool
     {
@@ -336,14 +336,6 @@ class BuyerOnboardingService implements ResetInterface
     {
         try {
             $buyer = $this->getBuyer($customer->getId(), $salesChannelId, $context);
-            if ($buyer === null || !$buyer->isAccepted() || !$buyer->getBuyerUuid()) {
-                return false;
-            }
-
-            if ($this->isLimitStale($buyer)) {
-                $this->refreshPurchasingLimit((string) $buyer->getBuyerUuid(), $salesChannelId, $context, self::CHECKOUT_LIMIT_TIMEOUT_SECONDS);
-                $buyer = $this->getBuyer($customer->getId(), $salesChannelId, $context) ?? $buyer;
-            }
         } catch (\Throwable $e) {
             $this->logger->warning('mondu.WARNING: Could not check Pay on account for the customer', [
                 'customer_id' => $customer->getId(),
@@ -353,13 +345,10 @@ class BuyerOnboardingService implements ResetInterface
             return false;
         }
 
-        foreach ($buyer->getEligibleTerms() ?? [] as $term) {
-            if (is_array($term) && ($term['payment_method'] ?? null) === self::PAY_ON_ACCOUNT_METHOD) {
-                return true;
-            }
-        }
-
-        return false;
+        return $buyer !== null
+            && $buyer->isAccepted()
+            && (bool) $buyer->getBuyerUuid()
+            && $buyer->getOnboardingType() === self::PAY_ON_ACCOUNT_ONBOARDING_TYPE;
     }
 
     /**
@@ -388,9 +377,9 @@ class BuyerOnboardingService implements ResetInterface
     /**
      * Stores the current limits of the Mondu buyer for every customer of that buyer.
      */
-    public function refreshPurchasingLimit(string $buyerUuid, string $salesChannelId, Context $context, ?float $timeoutSeconds = null): void
+    public function refreshPurchasingLimit(string $buyerUuid, string $salesChannelId, Context $context): void
     {
-        $limit = $this->monduClient->setSalesChannelId($salesChannelId)->getPurchasingLimit($buyerUuid, $timeoutSeconds);
+        $limit = $this->monduClient->setSalesChannelId($salesChannelId)->getPurchasingLimit($buyerUuid);
         if ($limit === null) {
             $this->logger->warning('mondu.WARNING: Could not fetch the purchasing limit, keeping the stored one', [
                 'buyer_uuid' => $buyerUuid,
