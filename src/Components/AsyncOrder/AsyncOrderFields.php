@@ -141,10 +141,10 @@ final class AsyncOrderFields
     /**
      * Payment methods the admin may not create an order with.
      *
-     * Pay now is left out of admin orders, as in the Magento module. Pay on account is only for
-     * approved buyers, which the storefront checks at checkout.
+     * Pay now is left out of admin orders, as in the Magento module. Pay on account is offered
+     * there only to approved buyers, see BuyerOnboardingService::canPayOnAccount().
      */
-    public const ADMIN_EXCLUDED_METHODS = ['pay_now', 'billing_statement'];
+    public const ADMIN_EXCLUDED_METHODS = ['pay_now'];
 
     private function __construct()
     {

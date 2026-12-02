@@ -17,6 +17,7 @@ use Mondu\MonduPayment\Components\Order\Model\Extension\OrderExtension;
 use Mondu\MonduPayment\Components\Order\Model\OrderDataEntity;
 use Mondu\MonduPayment\Components\PaymentMethod\Util\MethodHelper;
 use Mondu\MonduPayment\Components\StateMachine\Exception\MonduException;
+use Mondu\MonduPayment\Components\BuyerOnboarding\Service\BuyerOnboardingService;
 use Psr\Log\LoggerInterface;
 use Shopware\Core\Checkout\Cart\Event\CheckoutOrderPlacedEvent;
 use Shopware\Core\Checkout\Cart\Order\CartConvertedEvent;
@@ -50,7 +51,8 @@ class AsyncOrderSubscriber implements EventSubscriberInterface
         private readonly AsyncOrderStateSync $stateSync,
         private readonly EntityRepository $orderDataRepository,
         private readonly LoggerInterface $logger,
-        private readonly PaymentTermsService $paymentTermsService
+        private readonly PaymentTermsService $paymentTermsService,
+        private readonly BuyerOnboardingService $buyerOnboardingService
     ) {}
 
     public static function getSubscribedEvents(): array
@@ -89,6 +91,16 @@ class AsyncOrderSubscriber implements EventSubscriberInterface
             || !$this->backendOrdersService->isActive($salesChannelId)
         ) {
             throw new MonduException('Mondu: this payment method is not available for orders created in the admin.');
+        }
+
+        if ($method === BuyerOnboardingService::PAY_ON_ACCOUNT_METHOD
+            && !$this->buyerOnboardingService->canPayOnAccount(
+                $salesChannelContext->getCustomer(),
+                $salesChannelId,
+                $salesChannelContext->getContext()
+            )
+        ) {
+            throw new MonduException('Mondu: Pay on account needs a customer with an approved Mondu account.');
         }
 
         $fields = $this->fieldStorage->load($salesChannelContext->getToken());
