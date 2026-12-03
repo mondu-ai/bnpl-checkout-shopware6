@@ -330,9 +330,21 @@ class BuyerOnboardingService implements ResetInterface
             return false;
         }
 
-        $key = $customer->getId() . '_' . $salesChannelId;
+        return $this->isPayOnAccountBuyer($customer->getId(), $salesChannelId, $context);
+    }
 
-        return $this->payOnAccountDecisions[$key] ??= $this->decidePayOnAccount($customer, $salesChannelId, $context);
+    /**
+     * The check of canPayOnAccount() for a customer id, e.g. the customer of an order.
+     */
+    public function isPayOnAccountBuyer(?string $customerId, string $salesChannelId, Context $context): bool
+    {
+        if (!$customerId) {
+            return false;
+        }
+
+        $key = $customerId . '_' . $salesChannelId;
+
+        return $this->payOnAccountDecisions[$key] ??= $this->decidePayOnAccount($customerId, $salesChannelId, $context);
     }
 
     public function reset(): void
@@ -340,13 +352,13 @@ class BuyerOnboardingService implements ResetInterface
         $this->payOnAccountDecisions = [];
     }
 
-    private function decidePayOnAccount(CustomerEntity $customer, string $salesChannelId, Context $context): bool
+    private function decidePayOnAccount(string $customerId, string $salesChannelId, Context $context): bool
     {
         try {
-            $buyer = $this->getBuyer($customer->getId(), $salesChannelId, $context);
+            $buyer = $this->getBuyer($customerId, $salesChannelId, $context);
         } catch (\Throwable $e) {
             $this->logger->warning('mondu.WARNING: Could not check Pay on account for the customer', [
-                'customer_id' => $customer->getId(),
+                'customer_id' => $customerId,
                 'error' => $e->getMessage(),
             ]);
 

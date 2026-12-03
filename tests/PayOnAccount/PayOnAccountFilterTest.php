@@ -17,8 +17,8 @@ use Shopware\Core\Framework\Context;
 use Shopware\Core\System\SalesChannel\SalesChannelContext;
 
 /**
- * Pay on account is shown only when Mondu offers it to the merchant and the customer is an approved
- * buyer whose eligible terms include it.
+ * Pay on account is shown only when Mondu offers it to the merchant and the customer is a buyer approved
+ * through the Digital Trade Account.
  */
 class PayOnAccountFilterTest extends TestCase
 {

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Mondu\MonduPayment\Components\AsyncOrder;
 
+use Mondu\MonduPayment\Components\BuyerOnboarding\Service\BuyerOnboardingService;
+
 /**
  * Fields the merchant fills in the admin when creating an order paid with Mondu.
  *
@@ -217,6 +219,11 @@ final class AsyncOrderFields
      */
     public static function requiredForOrder(string $method, ?string $countryCode, ?string $category): array
     {
+        // Pay on account goes on the buyer's Mondu account, which already holds the company details.
+        if ($method === BuyerOnboardingService::PAY_ON_ACCOUNT_METHOD) {
+            return [];
+        }
+
         $required = array_merge(self::requiredFor($method), self::requiredForCategory($category));
 
         if (self::isRegistrationIdRequired($countryCode)) {
