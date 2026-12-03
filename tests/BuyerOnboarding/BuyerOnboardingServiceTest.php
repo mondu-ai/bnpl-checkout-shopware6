@@ -10,12 +10,14 @@ use Mondu\MonduPayment\Components\BuyerOnboarding\Model\BuyerEntity;
 use Mondu\MonduPayment\Components\BuyerOnboarding\Service\BuyerOnboardingService;
 use Mondu\MonduPayment\Components\MonduApi\Service\MonduClient;
 use Mondu\MonduPayment\Components\PluginConfig\Service\ConfigService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Shopware\Core\Checkout\Customer\CustomerEntity;
 use Shopware\Core\Framework\Context;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
+use Shopware\Core\Framework\DataAbstractionLayer\Event\EntityWrittenContainerEvent;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\EntitySearchResult;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\EqualsFilter;
@@ -160,9 +162,7 @@ class BuyerOnboardingServiceTest extends TestCase
         static::assertFalse($service->canApply($this->entity('a', 'ref', BuyerEntity::STATE_DECLINED)));
     }
 
-    /**
-     * @dataProvider availabilityProvider
-     */
+    #[DataProvider('availabilityProvider')]
     public function testHideMonduForB2CNeedsTheAccountTypeSelection(
         bool $hideForB2C,
         bool $accountTypeSelection,
@@ -204,21 +204,25 @@ class BuyerOnboardingServiceTest extends TestCase
     {
         $repository = $this->createMock(EntityRepository::class);
         $repository->method('search')->willReturnCallback(function (Criteria $criteria, Context $context) {
-            $filter = $criteria->getFilters()[0] ?? null;
-            $matches = array_filter($this->records, static function (BuyerEntity $buyer) use ($filter) {
-                if (!$filter instanceof EqualsFilter) {
-                    return true;
+            $matches = array_filter($this->records, static function (BuyerEntity $buyer) use ($criteria) {
+                foreach ($criteria->getFilters() as $filter) {
+                    if ($filter instanceof EqualsFilter && $buyer->get($filter->getField()) !== $filter->getValue()) {
+                        return false;
+                    }
                 }
 
-                return $buyer->get($filter->getField()) === $filter->getValue();
+                return true;
             });
 
             return new EntitySearchResult('mondu_buyer', count($matches), new BuyerCollection($matches), null, $criteria, $context);
         });
         $repository->method('update')->willReturnCallback(function (array $rows) {
             array_push($this->updates, ...$rows);
+            foreach ($rows as $row) {
+                ($this->records[$row['id']] ?? null)?->assign(array_diff_key($row, ['id' => true]));
+            }
 
-            return null;
+            return $this->createMock(EntityWrittenContainerEvent::class);
         });
 
         return new BuyerOnboardingService(
