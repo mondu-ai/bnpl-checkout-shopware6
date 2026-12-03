@@ -5,7 +5,8 @@
         "apply": {
             "intro": "Beantragen Sie ein Mondu-Konto, um flexible B2B-Zahlungsmethoden an der Kasse zu nutzen.",
             "tradeAccountIntro": "Erhalten Sie ein digitales Handelskonto und bezahlen Sie mehrere Bestellungen mit einer einzigen Sammelrechnung.",
-            "previouslyDeclined": "Ihr vorheriger Antrag wurde abgelehnt. Sie können unten einen neuen Antrag stellen.",
+            "previouslyDeclined": "Ihr Antrag wurde abgelehnt, daher stehen Ihnen die Zahlungsarten von Mondu nicht zur Verfügung.",
+            "gdprUrl": "https://www.mondu.ai/de/datenschutzgrundverordnung-kaeufer/",
             "gdprNotice": "Informationen zur Verarbeitung Ihrer personenbezogenen Daten durch die Mondu GmbH finden Sie <a href=\"%url%\" target=\"_blank\" rel=\"noopener\">hier</a>.",
             "consentLabel": "Ich stimme der Verarbeitung meiner personenbezogenen Daten durch die Mondu GmbH zu",
             "button": "Jetzt beantragen"
