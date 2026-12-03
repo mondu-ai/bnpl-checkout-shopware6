@@ -298,9 +298,15 @@ class MonduHandler extends AbstractPaymentHandler
         $order = $orderTransaction->getOrder();
         $salesChannelId = $order->getSalesChannelId();
 
-        // Pay on account works only on the Mondu account of an approved buyer.
+        // Pay on account works only on the Mondu account of a buyer approved through the Digital Trade Account,
+        // the same rule as the payment method list (a Store API client can pick any method).
         if (($orderData['payment_method'] ?? null) === BuyerOnboardingService::PAY_ON_ACCOUNT_METHOD
-            && empty($orderData['buyer']['uuid'])
+            && (empty($orderData['buyer']['uuid'])
+                || !$this->buyerOnboardingService?->isPayOnAccountBuyer(
+                    $order->getOrderCustomer()?->getCustomerId(),
+                    $salesChannelId,
+                    $context
+                ))
         ) {
             $this->logger->error('mondu.ERROR: Pay on account without an approved Mondu buyer', [
                 'order_number' => $order->getOrderNumber(),

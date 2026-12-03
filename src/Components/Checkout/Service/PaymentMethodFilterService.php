@@ -16,7 +16,7 @@ use Shopware\Core\System\SalesChannel\SalesChannelContext;
  * - Allowed methods from Mondu API
  * - API token validation
  * - Hide Mondu for B2C (private account type)
- * - Pay on account only for approved buyers whose eligible terms include it
+ * - Pay on account only for buyers approved through the Digital Trade Account
  */
 class PaymentMethodFilterService
 {
