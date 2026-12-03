@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Mondu\MonduPayment\Components\BuyerOnboarding\Controller;
 
+use Mondu\MonduPayment\Components\BuyerOnboarding\Model\BuyerEntity;
 use Mondu\MonduPayment\Components\BuyerOnboarding\Service\BuyerOnboardingService;
 use Psr\Log\LoggerInterface;
 use Shopware\Core\System\SalesChannel\SalesChannelContext;
@@ -85,9 +86,11 @@ class BuyerAccountController extends StorefrontController
         $customerId = $context->getCustomer()->getId();
         $buyer = $this->buyerOnboardingService->getBuyer($customerId, $context->getSalesChannelId(), $context->getContext());
         if (!$this->buyerOnboardingService->canApply($buyer)) {
-            $this->addFlash(self::DANGER, $this->trans(
-                $buyer->isAccepted() ? 'monduBuyer.flash.alreadyApproved' : 'monduBuyer.flash.alreadyInReview'
-            ));
+            $this->addFlash(self::DANGER, $this->trans(match (true) {
+                $buyer->isAccepted() => 'monduBuyer.flash.alreadyApproved',
+                $buyer->getState() === BuyerEntity::STATE_DECLINED => 'monduBuyer.apply.previouslyDeclined',
+                default => 'monduBuyer.flash.alreadyInReview',
+            }));
 
             return $this->redirectToRoute(self::PAGE_ROUTE);
         }

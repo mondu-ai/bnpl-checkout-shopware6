@@ -9,7 +9,7 @@
             <h1>{{ 'monduBuyer.title'|trans|sw_sanitize }}</h1>
         </div>
 
-        {% if buyerState in ['none', 'initiated', 'declined'] %}
+        {% if buyerState in ['none', 'initiated'] %}
             {% block page_account_mondu_apply %}
                 <div class="card mb-4">
                     <div class="card-body">
@@ -17,16 +17,9 @@
 
                         <p>{{ (isTradeAccount ? 'monduBuyer.apply.tradeAccountIntro' : 'monduBuyer.apply.intro')|trans|sw_sanitize }}</p>
 
-                        {% if buyerState == 'declined' %}
-                            {% sw_include '@Storefront/storefront/utilities/alert.html.twig' with {
-                                type: 'warning',
-                                content: 'monduBuyer.apply.previouslyDeclined'|trans|sw_sanitize
-                            } %}
-                        {% endif %}
-
                         <form method="post" action="{{ path('frontend.account.mondu.apply') }}" class="account-mondu-apply-form">
                             <p class="small text-muted">
-                                {{ 'monduBuyer.apply.gdprNotice'|trans({'%url%': 'https://www.mondu.ai/de/datenschutzgrundverordnung-kaeufer/'})|sw_sanitize }}
+                                {{ 'monduBuyer.apply.gdprNotice'|trans({'%url%': 'monduBuyer.apply.gdprUrl'|trans})|sw_sanitize }}
                             </p>
 
                             <div class="form-check mb-3">
@@ -40,6 +33,18 @@
                                 {{ 'monduBuyer.apply.button'|trans|sw_sanitize }}
                             </button>
                         </form>
+                    </div>
+                </div>
+            {% endblock %}
+        {% elseif buyerState == 'declined' %}
+            {% block page_account_mondu_declined %}
+                <div class="card mb-4 account-mondu-declined">
+                    <div class="card-body">
+                        <img src="{{ asset('bundles/mond1sw6/images/mondu_big.svg', 'asset') }}" alt="Mondu" class="mb-3" style="height: 32px;">
+                        {% sw_include '@Storefront/storefront/utilities/alert.html.twig' with {
+                            type: 'warning',
+                            content: 'monduBuyer.apply.previouslyDeclined'|trans|sw_sanitize
+                        } %}
                     </div>
                 </div>
             {% endblock %}
@@ -79,7 +84,7 @@
                                 <div class="col-md-4 mb-2">
                                     <div class="small text-muted">{{ item.label|trans|sw_sanitize }}</div>
                                     <div class="fs-5 fw-bold account-mondu-limit-value">
-                                        {{ item.cents is null ? '-' : (item.cents / 100)|currency('EUR') }}
+                                        {{ item.cents is null ? '-' : (item.cents / 100)|currency }}
                                     </div>
                                 </div>
                             {% endfor %}
