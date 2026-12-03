@@ -5,7 +5,8 @@
         "apply": {
             "intro": "Apply for a Mondu account to use flexible B2B payment methods at checkout.",
             "tradeAccountIntro": "Get a Digital Trade Account and pay for multiple orders with a single billing statement.",
-            "previouslyDeclined": "Your previous application was declined. You can apply again below.",
+            "previouslyDeclined": "Your application was declined, so Mondu payment methods are not available for your account.",
+            "gdprUrl": "https://www.mondu.ai/gdpr-notification-for-buyers/",
             "gdprNotice": "Information on the processing of your personal data by Mondu GmbH can be found <a href=\"%url%\" target=\"_blank\" rel=\"noopener\">here</a>.",
             "consentLabel": "I consent to the processing of my personal data by Mondu GmbH",
             "button": "Apply now"
