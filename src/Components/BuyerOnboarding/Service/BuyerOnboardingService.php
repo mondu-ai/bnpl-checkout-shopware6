@@ -31,8 +31,11 @@ class BuyerOnboardingService
     /** Languages the Mondu onboarding page supports; other locales get Mondu's default, English. */
     private const SUPPORTED_LANGUAGES = ['en', 'de', 'nl', 'fr', 'el', 'es'];
 
-    /** States from which a customer may start a new application. */
-    private const REAPPLY_STATES = [BuyerEntity::STATE_INITIATED, BuyerEntity::STATE_DECLINED];
+    /**
+     * States from which a customer may start a new application. Not "declined": a new application goes out with
+     * the same reference, and Mondu answers it with the earlier decline.
+     */
+    private const REAPPLY_STATES = [BuyerEntity::STATE_INITIATED];
 
     /** Stored limits older than this are fetched again when the customer opens the account page. */
     private const LIMIT_MAX_AGE_SECONDS = 300;
@@ -55,8 +58,9 @@ class BuyerOnboardingService
     }
 
     /**
-     * Whether the customer gets the Mondu account page: onboarding is on, the customer is not a guest,
-     * and with "Hide Mondu for B2C" on the customer has a company.
+     * Whether the customer gets the Mondu account page: onboarding is on and the customer is not a guest.
+     * "Hide Mondu for B2C" hides it from private customers, only when the shop lets customers choose the
+     * account type, as the setting describes.
      */
     public function isAvailableFor(?CustomerEntity $customer, string $salesChannelId): bool
     {
@@ -64,13 +68,12 @@ class BuyerOnboardingService
             return false;
         }
 
-        if (!$this->configService->setSalesChannelId($salesChannelId)->isHideMonduForB2CEnabled()) {
+        $config = $this->configService->setSalesChannelId($salesChannelId);
+        if (!$config->isHideMonduForB2CEnabled() || !$config->isAccountTypeSelectionEnabled()) {
             return true;
         }
 
-        $address = $customer->getActiveBillingAddress() ?? $customer->getDefaultBillingAddress();
-
-        return (bool) ($customer->getCompany() ?: $address?->getCompany());
+        return $customer->getAccountType() !== CustomerEntity::ACCOUNT_TYPE_PRIVATE;
     }
 
     public function getOnboardingType(string $salesChannelId): string
@@ -246,7 +249,7 @@ class BuyerOnboardingService
     }
 
     /**
-     * Applies buyer/limit_updated. Its amounts come as strings and it has no eligible terms.
+     * Applies buyer/limit_updated. Its amounts come as strings.
      *
      * @return array{0: array, 1: int} Response body and HTTP status
      */
@@ -272,6 +275,11 @@ class BuyerOnboardingService
             if ($cents !== null) {
                 $data[$field] = $cents;
             }
+        }
+
+        $eligibleTerms = $this->toEligibleTerms($params['buyer']['eligible_terms'] ?? null);
+        if ($eligibleTerms !== null) {
+            $data['eligibleTerms'] = $eligibleTerms;
         }
 
         if ($data === []) {
@@ -337,8 +345,9 @@ class BuyerOnboardingService
                 $data[$field] = $cents;
             }
         }
-        if (isset($limit['eligible_terms']) && is_array($limit['eligible_terms'])) {
-            $data['eligibleTerms'] = $limit['eligible_terms'];
+        $eligibleTerms = $this->toEligibleTerms($limit['eligible_terms'] ?? null);
+        if ($eligibleTerms !== null) {
+            $data['eligibleTerms'] = $eligibleTerms;
         }
 
         $buyers = $this->findBuyers('buyerUuid', $buyerUuid, $context);
@@ -453,9 +462,30 @@ class BuyerOnboardingService
         return $cents >= 0 && $cents <= self::MAX_CENTS ? $cents : null;
     }
 
+    /**
+     * The eligible terms as Mondu sends them (a list of payment_method and net_terms), null when malformed.
+     */
+    private function toEligibleTerms(mixed $value): ?array
+    {
+        if (!is_array($value) || !array_is_list($value)) {
+            return null;
+        }
+
+        foreach ($value as $term) {
+            if (!is_array($term) || !is_string($term['payment_method'] ?? null)) {
+                return null;
+            }
+        }
+
+        return $value;
+    }
+
+    /**
+     * Mondu sends the buyer webhooks for all buyers of the merchant, also for those who never applied in this shop.
+     */
     private function logRecordNotFound(?string $externalReferenceId, ?string $buyerUuid): void
     {
-        $this->logger->warning('mondu.WARNING: Buyer record not found for webhook', [
+        $this->logger->info('mondu.INFO: Buyer record not found for webhook', [
             'external_reference_id' => $externalReferenceId,
             'buyer_uuid' => $buyerUuid,
         ]);

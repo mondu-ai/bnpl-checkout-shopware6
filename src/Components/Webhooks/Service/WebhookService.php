@@ -114,9 +114,16 @@ class WebhookService
      */
     public const BUYER_TOPICS = ['buyer/accepted', 'buyer/pending', 'buyer/declined', 'buyer/limit_updated'];
 
+    /**
+     * Registers the order and invoice topics, and the buyer topics when buyer onboarding is on (turning it on
+     * later registers them, see ConfigSubscriber).
+     */
     public function register(): bool
     {
-        $topics = array_merge(['order', 'invoice'], self::BUYER_TOPICS);
+        $topics = ['order', 'invoice'];
+        if ($this->configService->setSalesChannelId($this->salesChannelId)->isBuyerOnboardingEnabled()) {
+            $topics = array_merge($topics, self::BUYER_TOPICS);
+        }
 
         return $this->registerTopics($topics);
     }

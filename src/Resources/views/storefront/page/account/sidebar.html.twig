@@ -3,11 +3,14 @@
 {% block page_account_sidebar_link_orders %}
     {{ parent() }}
 
+    {# same rule as BuyerOnboardingService::isAvailableFor() #}
     {% set monduCustomer = context.customer %}
-    {% set monduHasCompany = monduCustomer and (monduCustomer.company or (monduCustomer.activeBillingAddress and monduCustomer.activeBillingAddress.company)) %}
+    {% set monduHiddenForB2C = config('Mond1SW6.config.hideMonduForB2C')
+        and config('core.loginRegistration.showAccountTypeSelection')
+        and monduCustomer and monduCustomer.accountType == 'private' %}
     {% if monduCustomer and not monduCustomer.guest
         and config('Mond1SW6.config.buyerOnboardingEnabled')
-        and (not config('Mond1SW6.config.hideMonduForB2C') or monduHasCompany) %}
+        and not monduHiddenForB2C %}
         <a href="{{ path('frontend.account.mondu.page') }}"
            title="{{ 'monduBuyer.sidebarLink'|trans|striptags }}"
            class="list-group-item list-group-item-action account-aside-item{% if activeRoute is same as('frontend.account.mondu.page') %} is-active{% endif %}"

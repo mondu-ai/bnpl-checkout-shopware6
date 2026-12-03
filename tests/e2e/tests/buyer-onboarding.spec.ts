@@ -156,6 +156,7 @@ test.describe.serial('Buyer onboarding', () => {
         balance_cents: '34567',
         max_purchase_value_cents: '1200000',
         max_collections_state: 'none',
+        eligible_terms: [{ payment_method: 'invoice', net_terms: [14, 30] }],
       },
     }, secret)
     expect(status).toBe(200)
@@ -166,16 +167,20 @@ test.describe.serial('Buyer onboarding', () => {
     await expect(values.nth(0)).toContainText(/12[.,]345[.,]67/)
     await expect(values.nth(1)).toContainText(/(^|\D)345[.,]67/)
     await expect(values.nth(2)).toContainText(/12[.,]000[.,]00/)
+    await expect(page.locator('.account-mondu-approved table')).toContainText('14, 30')
   })
 
-  test('buyer/declined found by uuid allows a new application', async ({ page }) => {
+  test('buyer/declined found by uuid shows the decline without a new application', async ({ page }) => {
     // An unknown external_reference_id makes the shop fall back to the buyer uuid.
     expect(await sendWebhook(buyerState('buyer/declined', `unknown_${Date.now()}`, buyerUuid), secret)).toBe(200)
     await loginAs(page, email)
     await page.goto(`${SHOP_URL}/account/mondu`)
-    await expect(page.locator('#monduApplyButton')).toBeVisible()
-    await expect(page.locator('.account-mondu-buyer .alert-warning')).toBeVisible()
-    expect(await applyFromAccountPage(page)).toContain('onboarding')
+    await expect(page.locator('.account-mondu-declined .alert-warning')).toBeVisible()
+    await expect(page.locator('#monduApplyButton')).toHaveCount(0)
+    // Mondu would answer a new application with the same reference with the decline again.
+    expect(await postApply(page)).toContain('/account/mondu')
+    await page.goto(`${SHOP_URL}/account/mondu`)
+    await expect(page.locator('.account-mondu-declined')).toBeVisible()
   })
 })
 

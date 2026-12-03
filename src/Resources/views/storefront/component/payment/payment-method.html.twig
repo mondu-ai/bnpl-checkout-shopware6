@@ -48,7 +48,7 @@
             <strong>{{ payment.translated.name }}</strong>
             {% if page.extensions.monduBuyerLimit is defined %}
                 <p class="mondu-buyer-limit-info alert alert-success py-1 px-2 mt-2 mb-0 small">
-                    {{ 'monduBuyer.checkout.availableLimit'|trans({'%amount%': (page.extensions.monduBuyerLimit.get('maxPurchaseValueCents') / 100)|currency('EUR')})|sw_sanitize }}
+                    {{ 'monduBuyer.checkout.availableLimit'|trans({'%amount%': (page.extensions.monduBuyerLimit.get('maxPurchaseValueCents') / 100)|currency})|sw_sanitize }}
                 </p>
             {% endif %}
             {% if payment.translated.description %}
