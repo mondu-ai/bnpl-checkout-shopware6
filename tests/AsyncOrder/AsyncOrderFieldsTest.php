@@ -29,6 +29,14 @@ class AsyncOrderFieldsTest extends TestCase
         static::assertNotContains('registration_id', AsyncOrderFields::requiredForOrder('invoice', null, null));
     }
 
+    public function testPayOnAccountNeedsNoFieldsInAnyCountry(): void
+    {
+        // The order goes on the buyer's Mondu account, the admin form shows no fields for it.
+        foreach (['DE', 'AT', 'NL', 'FR', null] as $country) {
+            static::assertSame([], AsyncOrderFields::requiredForOrder('billing_statement', $country, null));
+        }
+    }
+
     public function testOnlyAWellFormedIbanPasses(): void
     {
         static::assertTrue(AsyncOrderFields::isValidIban('DE02120300000000202051'));

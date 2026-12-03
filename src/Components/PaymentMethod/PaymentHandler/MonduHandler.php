@@ -289,6 +289,27 @@ class MonduHandler implements AsynchronousPaymentHandlerInterface
         $this->assertNotAsyncOrder($transaction, $salesChannelContext);
 
         $orderData = $this->getOrderData($transaction, $salesChannelContext, $requestedNetTerm);
+
+        // Pay on account works only on the Mondu account of a buyer approved through the Digital Trade Account,
+        // the same rule as the payment method list (a Store API client can pick any method).
+        $order = $transaction->getOrder();
+        if (($orderData['payment_method'] ?? null) === BuyerOnboardingService::PAY_ON_ACCOUNT_METHOD
+            && (empty($orderData['buyer']['uuid'])
+                || !$this->buyerOnboardingService?->isPayOnAccountBuyer(
+                    $order->getOrderCustomer()?->getCustomerId(),
+                    $order->getSalesChannelId(),
+                    $salesChannelContext->getContext()
+                ))
+        ) {
+            $this->logger->error('mondu.ERROR: Pay on account without an approved Mondu buyer', [
+                'order_number' => $transaction->getOrder()->getOrderNumber(),
+            ]);
+            throw new AsyncPaymentProcessException(
+                $transaction->getOrderTransaction()->getId(),
+                'Pay on account needs an approved Mondu account'
+            );
+        }
+
         $monduOrder = $this->monduClient->setSalesChannelId($salesChannelContext->getSalesChannelId())->createOrder($orderData);
 
         if ($monduOrder === null || !isset($monduOrder['hosted_checkout_url'])) {

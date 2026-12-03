@@ -200,6 +200,20 @@ class BuyerOnboardingServiceTest extends TestCase
         static::assertFalse($this->service()->isAvailableFor(null, self::SALES_CHANNEL));
     }
 
+    public function testPayOnAccountOnlyForTradeAccountBuyers(): void
+    {
+        $this->record('trade', 'ref-trade', BuyerEntity::STATE_ACCEPTED, 'uuid-1', 'trade_account');
+        $this->record('hosted', 'ref-hosted', BuyerEntity::STATE_ACCEPTED, 'uuid-2');
+        $this->record('pending', 'ref-pending', BuyerEntity::STATE_PENDING, 'uuid-3', 'trade_account');
+        $service = $this->service();
+        $context = Context::createDefaultContext();
+
+        static::assertTrue($service->isPayOnAccountBuyer('customer-trade', self::SALES_CHANNEL, $context));
+        static::assertFalse($service->isPayOnAccountBuyer('customer-hosted', self::SALES_CHANNEL, $context));
+        static::assertFalse($service->isPayOnAccountBuyer('customer-pending', self::SALES_CHANNEL, $context));
+        static::assertFalse($service->isPayOnAccountBuyer(null, self::SALES_CHANNEL, $context));
+    }
+
     private function service(): BuyerOnboardingService
     {
         $repository = $this->createMock(EntityRepository::class);
@@ -239,12 +253,12 @@ class BuyerOnboardingServiceTest extends TestCase
         return ['buyer' => ['uuid' => $uuid, 'external_reference_id' => $reference] + $fields];
     }
 
-    private function record(string $id, string $reference, string $state, ?string $uuid = null): void
+    private function record(string $id, string $reference, string $state, ?string $uuid = null, string $type = 'hosted_onboarding'): void
     {
-        $this->records[$id] = $this->entity($id, $reference, $state, $uuid);
+        $this->records[$id] = $this->entity($id, $reference, $state, $uuid, $type);
     }
 
-    private function entity(string $id, string $reference, string $state, ?string $uuid = null): BuyerEntity
+    private function entity(string $id, string $reference, string $state, ?string $uuid = null, string $type = 'hosted_onboarding'): BuyerEntity
     {
         $buyer = new BuyerEntity();
         $buyer->setId($id);
@@ -252,7 +266,7 @@ class BuyerOnboardingServiceTest extends TestCase
             'customerId' => 'customer-' . $id,
             'salesChannelId' => self::SALES_CHANNEL,
             'externalReferenceId' => $reference,
-            'onboardingType' => 'hosted_onboarding',
+            'onboardingType' => $type,
             'state' => $state,
             'buyerUuid' => $uuid,
         ]);

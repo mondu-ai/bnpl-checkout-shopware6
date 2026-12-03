@@ -35,7 +35,7 @@ src/
 ├── Bootstrap/                # Lifecycle handlers
 ├── Components/               # Feature modules
 │   ├── MonduApi/            # REST client (MonduClient.php)
-│   ├── PaymentMethod/       # 5 payment handlers
+│   ├── PaymentMethod/       # 6 payment handlers
 │   ├── Order/               # Order processing, DAL entities
 │   ├── PluginConfig/        # ConfigService
 │   ├── Webhooks/            # Webhook handling

@@ -17,7 +17,7 @@ You are making architectural decisions for the Mondu BNPL payment plugin for Sho
 ```
 Mond1SW6.php (entry point)
     └── Bootstrap/ (lifecycle)
-            ├── PaymentMethods.php (registers 5 payment methods)
+            ├── PaymentMethods.php (registers 6 payment methods)
             └── Database.php (runs migrations)
     └── Components/ (features)
             └── [Feature]/

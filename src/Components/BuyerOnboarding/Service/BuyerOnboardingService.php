@@ -17,6 +17,7 @@ use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\EqualsFilter;
 use Shopware\Core\Framework\Uuid\Uuid;
 use Shopware\Core\System\SalesChannel\SalesChannelContext;
+use Symfony\Contracts\Service\ResetInterface;
 
 /**
  * Mondu buyer onboarding of customers: applications, states from webhooks and purchasing limits.
@@ -26,7 +27,7 @@ use Shopware\Core\System\SalesChannel\SalesChannelContext;
  * with the buyer uuid, and every write touches only its own columns, because the webhooks of one
  * onboarding arrive within a second.
  */
-class BuyerOnboardingService
+class BuyerOnboardingService implements ResetInterface
 {
     /** Languages the Mondu onboarding page supports; other locales get Mondu's default, English. */
     private const SUPPORTED_LANGUAGES = ['en', 'de', 'nl', 'fr', 'el', 'es'];
@@ -40,8 +41,21 @@ class BuyerOnboardingService
     /** Stored limits older than this are fetched again when the customer opens the account page. */
     private const LIMIT_MAX_AGE_SECONDS = 300;
 
+    /** Mondu name of the Pay on account payment method. */
+    public const PAY_ON_ACCOUNT_METHOD = 'billing_statement';
+
+    /** Only buyers onboarded through the Digital Trade Account may pay on account. */
+    public const PAY_ON_ACCOUNT_ONBOARDING_TYPE = 'trade_account';
+
     /** Upper bound of the INT columns that hold the amounts. */
     private const MAX_CENTS = 2147483647;
+
+    /**
+     * Pay on account decisions of this request, so the buyer is read once per page.
+     *
+     * @var array<string, bool>
+     */
+    private array $payOnAccountDecisions = [];
 
     public function __construct(
         private readonly EntityRepository $buyerRepository,
@@ -307,6 +321,57 @@ class BuyerOnboardingService
     }
 
     /**
+     * Whether the customer may pay on account: an approved Mondu buyer onboarded through the
+     * Digital Trade Account. A buyer from hosted onboarding does not get it.
+     */
+    public function canPayOnAccount(?CustomerEntity $customer, string $salesChannelId, Context $context): bool
+    {
+        if ($customer === null || $customer->getGuest()) {
+            return false;
+        }
+
+        return $this->isPayOnAccountBuyer($customer->getId(), $salesChannelId, $context);
+    }
+
+    /**
+     * The check of canPayOnAccount() for a customer id, e.g. the customer of an order.
+     */
+    public function isPayOnAccountBuyer(?string $customerId, string $salesChannelId, Context $context): bool
+    {
+        if (!$customerId) {
+            return false;
+        }
+
+        $key = $customerId . '_' . $salesChannelId;
+
+        return $this->payOnAccountDecisions[$key] ??= $this->decidePayOnAccount($customerId, $salesChannelId, $context);
+    }
+
+    public function reset(): void
+    {
+        $this->payOnAccountDecisions = [];
+    }
+
+    private function decidePayOnAccount(string $customerId, string $salesChannelId, Context $context): bool
+    {
+        try {
+            $buyer = $this->getBuyer($customerId, $salesChannelId, $context);
+        } catch (\Throwable $e) {
+            $this->logger->warning('mondu.WARNING: Could not check Pay on account for the customer', [
+                'customer_id' => $customerId,
+                'error' => $e->getMessage(),
+            ]);
+
+            return false;
+        }
+
+        return $buyer !== null
+            && $buyer->isAccepted()
+            && (bool) $buyer->getBuyerUuid()
+            && $buyer->getOnboardingType() === self::PAY_ON_ACCOUNT_ONBOARDING_TYPE;
+    }
+
+    /**
      * Fetches the limits again when the stored ones are older than five minutes.
      */
     public function refreshLimitIfStale(BuyerEntity $buyer, Context $context): void
@@ -315,12 +380,18 @@ class BuyerOnboardingService
             return;
         }
 
-        $updatedAt = $buyer->getPurchasingLimitUpdatedAt();
-        if ($updatedAt !== null && $updatedAt->getTimestamp() > time() - self::LIMIT_MAX_AGE_SECONDS) {
+        if (!$this->isLimitStale($buyer)) {
             return;
         }
 
         $this->refreshPurchasingLimit((string) $buyer->getBuyerUuid(), $buyer->getSalesChannelId(), $context);
+    }
+
+    private function isLimitStale(BuyerEntity $buyer): bool
+    {
+        $updatedAt = $buyer->getPurchasingLimitUpdatedAt();
+
+        return $updatedAt === null || $updatedAt->getTimestamp() <= time() - self::LIMIT_MAX_AGE_SECONDS;
     }
 
     /**
