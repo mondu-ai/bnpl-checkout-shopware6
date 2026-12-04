@@ -5,7 +5,7 @@
         "apply": {
             "intro": "Vraag een Mondu-account aan om flexibele B2B-betaalmethoden te gebruiken bij het afrekenen.",
             "tradeAccountIntro": "Open een digitale handelsrekening en betaal meerdere bestellingen met één verzamelfactuur.",
-            "previouslyDeclined": "Uw aanvraag is afgewezen, daarom zijn de betaalmethoden van Mondu niet beschikbaar voor uw account.",
+            "previouslyDeclined": "Uw aanvraag is afgewezen.",
             "gdprUrl": "https://www.mondu.ai/nl/information-nach-art-13-datenschutzgrundverordnung-fur-kaufer/",
             "gdprNotice": "Informatie over de verwerking van uw persoonsgegevens door Mondu GmbH vindt u <a href=\"%url%\" target=\"_blank\" rel=\"noopener\">hier</a>.",
             "consentLabel": "Ik ga akkoord met de verwerking van mijn persoonsgegevens door Mondu GmbH",
