@@ -109,30 +109,63 @@ class WebhookService
         }
     }
 
+    /**
+     * Buyer onboarding topics, registered one by one.
+     */
+    public const BUYER_TOPICS = ['buyer/accepted', 'buyer/pending', 'buyer/declined', 'buyer/limit_updated'];
+
+    /**
+     * Registers the order, invoice and buyer topics. The buyer topics are registered also with buyer onboarding
+     * off: a sales channel with onboarding on can inherit this token. Buyers without a record here are ignored.
+     */
     public function register(): bool
     {
-        try {
-            $webhooks = [
-                (new Webhook('order', $this->shopUrlService, $this->salesChannelId))->getData(),
-                (new Webhook('invoice', $this->shopUrlService, $this->salesChannelId))->getData()
-            ];
+        return $this->registerTopics(array_merge(['order', 'invoice'], self::BUYER_TOPICS));
+    }
+
+    /**
+     * Registers the buyer onboarding topics. An existing subscription counts as success.
+     */
+    public function registerBuyerTopics(): bool
+    {
+        return $this->registerTopics(self::BUYER_TOPICS);
+    }
+
+    /**
+     * Registers each topic on its own, so one failed topic does not skip the others.
+     *
+     * @param string[] $topics
+     */
+    private function registerTopics(array $topics): bool
+    {
+        $allRegistered = true;
+
+        foreach ($topics as $topic) {
+            $webhook = (new Webhook($topic, $this->shopUrlService, $this->salesChannelId))->getData();
 
             if ($this->configService->isExtendedLogsEnabled()) {
-                $this->logger->info('mondu.INFO: Registering webhooks at Mondu', [
+                $this->logger->info('mondu.INFO: Registering webhook at Mondu', [
                     'sales_channel_id' => $this->salesChannelId,
-                    'webhooks' => $webhooks,
+                    'webhook' => $webhook,
                 ]);
             }
 
-            foreach ($webhooks as $webhook) {
-                $this->monduClient->setSalesChannelId($this->salesChannelId)->registerWebhook($webhook);
+            try {
+                $response = $this->monduClient->setSalesChannelId($this->salesChannelId)->registerWebhook($webhook);
+                if ($response === null) {
+                    $allRegistered = false;
+                }
+            } catch (\Throwable $e) {
+                $allRegistered = false;
+                $this->logger->error('mondu.ERROR: Registering webhook failed', [
+                    'topic' => $topic,
+                    'sales_channel_id' => $this->salesChannelId,
+                    'error' => $e->getMessage(),
+                ]);
             }
-
-            return true;
-        } catch (MonduException $e) {
-            $this->log('register Webhook Failed', [], $e);
-            return false;
         }
+
+        return $allRegistered;
     }
 
     public function handleConfirmed($params, $context): array

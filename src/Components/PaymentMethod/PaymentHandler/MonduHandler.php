@@ -2,6 +2,10 @@
 
 namespace Mondu\MonduPayment\Components\PaymentMethod\PaymentHandler;
 
+use Mondu\MonduPayment\Components\BuyerOnboarding\Service\BuyerOnboardingService;
+
+use Shopware\Core\Framework\Context;
+
 use Shopware\Core\Checkout\Payment\PaymentException;
 use Mondu\MonduPayment\Components\Order\Model\OrderDataEntity;
 use Mondu\MonduPayment\Components\Events\MonduOrderCancelledEvent;
@@ -59,7 +63,8 @@ class MonduHandler implements AsynchronousPaymentHandlerInterface
         private readonly LoggerInterface $logger,
         private readonly EventDispatcherInterface $eventDispatcher,
         private readonly LanguageLocaleCodeProvider $languageLocaleProvider,
-        private readonly NetTermOfferService $netTermOfferService
+        private readonly NetTermOfferService $netTermOfferService,
+        private readonly ?BuyerOnboardingService $buyerOnboardingService = null
     ) {}
 
     /**
@@ -411,7 +416,7 @@ class MonduHandler implements AsynchronousPaymentHandlerInterface
             'declined_url' => $returnUrl . '&payment=declined',
             'external_reference_id' => $externalReferenceId,
             'gross_amount_cents' => round($order->getPrice()->getTotalPrice() * 100),
-            'buyer' => $this->buildBuyerPayload($order, $addressLine1, $addressLine2),
+            'buyer' => $this->buildBuyerPayload($order, $addressLine1, $addressLine2, $salesChannelContext->getContext()),
             'billing_address' => [
                 'address_line1' => $addressLine1,
                 'address_line2' => $addressLine2,
@@ -494,7 +499,7 @@ class MonduHandler implements AsynchronousPaymentHandlerInterface
         }
     }
 
-    private function buildBuyerPayload(object $order, string $addressLine1, ?string $addressLine2): array
+    private function buildBuyerPayload(object $order, string $addressLine1, ?string $addressLine2, Context $context): array
     {
         $orderCustomer = $order->getOrderCustomer();
         $billingAddress = $order->getBillingAddress();
@@ -525,6 +530,16 @@ class MonduHandler implements AsynchronousPaymentHandlerInterface
         }
         if ($vatId !== null && $vatId !== '') {
             $buyer['vat_number'] = (string) $vatId;
+        }
+
+        // An approved Mondu buyer orders on their Mondu account.
+        $buyerUuid = $this->buyerOnboardingService?->getAcceptedBuyerUuid(
+            $orderCustomer->getCustomerId(),
+            $order->getSalesChannelId(),
+            $context
+        );
+        if ($buyerUuid !== null) {
+            $buyer['uuid'] = $buyerUuid;
         }
 
         return $buyer;

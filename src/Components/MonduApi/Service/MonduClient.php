@@ -320,6 +320,36 @@ class MonduClient
         return $this->sendRequest('webhooks/keys');
     }
 
+    /**
+     * Starts buyer onboarding on the Mondu hosted page.
+     *
+     * @return array|null The response with hosted_page_url, null when the request failed
+     */
+    public function createHostedOnboarding(array $body): ?array
+    {
+        return $this->sendRequest('buyers/hosted_onboarding', 'POST', $body);
+    }
+
+    /**
+     * Starts a Digital Trade Account application on the Mondu hosted page.
+     *
+     * @return array|null The response with hosted_page_url, null when the request failed
+     */
+    public function createTradeAccount(array $body): ?array
+    {
+        return $this->sendRequest('trade_account', 'POST', $body);
+    }
+
+    /**
+     * @return array|null The purchasing_limit object of the buyer, null when the request failed
+     */
+    public function getPurchasingLimit(string $buyerUuid): ?array
+    {
+        $response = $this->sendRequest('buyers/' . rawurlencode($buyerUuid) . '/purchasing_limit');
+
+        return is_array($response['purchasing_limit'] ?? null) ? $response['purchasing_limit'] : null;
+    }
+
     public function getPaymentMethods()
     {
         return $this->sendRequest('payment_methods');
