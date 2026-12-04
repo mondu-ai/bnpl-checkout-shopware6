@@ -5,7 +5,7 @@
         "apply": {
             "intro": "Demandez un compte Mondu pour utiliser des moyens de paiement B2B flexibles lors de la commande.",
             "tradeAccountIntro": "Ouvrez un compte commercial numérique et payez plusieurs commandes avec un seul relevé de facturation.",
-            "previouslyDeclined": "Votre demande a été refusée, les moyens de paiement Mondu ne sont donc pas disponibles pour votre compte.",
+            "previouslyDeclined": "Votre demande a été refusée.",
             "gdprUrl": "https://mondu.ai/fr/gdpr-notification-for-buyers",
             "gdprNotice": "Vous trouverez des informations sur le traitement de vos données personnelles par Mondu GmbH <a href=\"%url%\" target=\"_blank\" rel=\"noopener\">ici</a>.",
             "consentLabel": "J'accepte le traitement de mes données personnelles par Mondu GmbH",
