@@ -1,0 +1,19 @@
+<?xml version="1.0" ?>
+<container xmlns="http://symfony.com/schema/dic/services"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           xsi:schemaLocation="http://symfony.com/schema/dic/services https://symfony.com/schema/dic/services/services-1.0.xsd">
+    <services>
+        <defaults autowire="true">
+            <tag name="controller.service_arguments"/>
+        </defaults>
+
+        <service id="Mondu\MonduPayment\Components\BuyerOnboarding\Controller\BuyerAccountController" public="true">
+            <argument key="$buyerOnboardingService" type="service" id="Mondu\MonduPayment\Components\BuyerOnboarding\Service\BuyerOnboardingService"/>
+            <argument key="$genericPageLoader" type="service" id="Shopware\Storefront\Page\GenericPageLoader"/>
+            <argument key="$logger" type="service" id="monolog.logger.mondu"/>
+            <call method="setContainer">
+                <argument id="service_container" type="service"/>
+            </call>
+        </service>
+    </services>
+</container>
