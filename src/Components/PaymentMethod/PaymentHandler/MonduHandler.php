@@ -26,6 +26,7 @@ use Mondu\MonduPayment\Components\PaymentMethod\Util\MethodHelper;
 use Mondu\MonduPayment\Components\PluginConfig\Service\ConfigService;
 use Psr\Log\LoggerInterface;
 use Mondu\MonduPayment\Util\AddressLines;
+use Mondu\MonduPayment\Util\BuyerAccountDates;
 use Mondu\MonduPayment\Components\AsyncOrder\AsyncOrderStates;
 use Shopware\Core\System\Locale\LanguageLocaleCodeProvider;
 
@@ -511,9 +512,7 @@ class MonduHandler implements AsynchronousPaymentHandlerInterface
             'zip_code' => $billingAddress->getZipCode(),
             'is_registered' => !$customer->getGuest(),
             'external_reference_id' => $customer->getCustomerNumber(),
-            'account_created_at' => $customer->getCreatedAt(),
-            'account_updated_at' => $customer->getUpdatedAt(),
-        ];
+        ] + BuyerAccountDates::forCustomer($customer);
 
         $vatId = $billingAddress->getVatId();
         if (($vatId === null || $vatId === '') && method_exists($orderCustomer, 'getVatIds')) {
