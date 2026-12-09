@@ -9,6 +9,7 @@ use Mondu\MonduPayment\Components\BuyerOnboarding\Model\BuyerEntity;
 use Mondu\MonduPayment\Components\MonduApi\Service\MonduClient;
 use Mondu\MonduPayment\Components\PluginConfig\Service\ConfigService;
 use Psr\Log\LoggerInterface;
+use Shopware\Core\Checkout\Customer\Aggregate\CustomerAddress\CustomerAddressEntity;
 use Shopware\Core\Checkout\Customer\CustomerEntity;
 use Shopware\Core\Defaults;
 use Shopware\Core\Framework\Context;
@@ -389,11 +390,12 @@ class BuyerOnboardingService
             $companyDetails['vat_number'] = (string) $vatIds[0];
         }
 
-        if ($address !== null) {
-            if ($address->getPhoneNumber()) {
-                $payload['applicant']['phone'] = $address->getPhoneNumber();
-            }
+        $phone = $this->getApplicantPhone($customer, $address);
+        if ($phone !== null) {
+            $payload['applicant']['phone'] = $phone;
+        }
 
+        if ($address !== null) {
             $countryIso = $address->getCountry()?->getIso();
             if ($countryIso) {
                 $registrationAddress = [
@@ -417,6 +419,42 @@ class BuyerOnboardingService
         }
 
         return $payload;
+    }
+
+    /**
+     * Phone of the applicant, so the onboarding page does not ask for it.
+     *
+     * Taken from the billing address, else the shipping address, else any other address of the customer.
+     */
+    private function getApplicantPhone(CustomerEntity $customer, ?CustomerAddressEntity $billingAddress): ?string
+    {
+        $candidates = [
+            $billingAddress,
+            $customer->getActiveShippingAddress(),
+            $customer->getDefaultShippingAddress(),
+            ...array_values($customer->getAddresses()?->getElements() ?? []),
+        ];
+
+        foreach ($candidates as $address) {
+            $phone = trim((string) $address?->getPhoneNumber());
+            if ($phone !== '') {
+                return $phone;
+            }
+        }
+
+        // The addresses of the customer in the sales channel context are usually not loaded.
+        try {
+            $phone = $this->connection->fetchOne(
+                'SELECT `phone_number` FROM `customer_address`
+                 WHERE `customer_id` = :customerId AND TRIM(COALESCE(`phone_number`, \'\')) <> \'\'
+                 ORDER BY `created_at` LIMIT 1',
+                ['customerId' => Uuid::fromHexToBytes($customer->getId())]
+            );
+        } catch (\Throwable $e) {
+            return null;
+        }
+
+        return is_string($phone) && trim($phone) !== '' ? trim($phone) : null;
     }
 
     /**
