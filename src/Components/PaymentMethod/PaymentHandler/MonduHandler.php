@@ -30,6 +30,7 @@ use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\NotFilter;
 use Psr\Log\LoggerInterface;
 use Mondu\MonduPayment\Util\AddressLines;
 use Mondu\MonduPayment\Components\AsyncOrder\AsyncOrderStates;
+use Mondu\MonduPayment\Util\BuyerAccountDates;
 
 class MonduHandler extends AbstractPaymentHandler
 {
@@ -495,9 +496,7 @@ class MonduHandler extends AbstractPaymentHandler
             'zip_code' => $billingAddress->getZipCode(),
             'is_registered' => !$customer->getGuest(),
             'external_reference_id' => $customer->getCustomerNumber(),
-            'account_created_at' => $customer->getCreatedAt(),
-            'account_updated_at' => $customer->getUpdatedAt(),
-        ];
+        ] + BuyerAccountDates::forCustomer($customer);
 
         $vatId = $billingAddress->getVatId();
         if (($vatId === null || $vatId === '') && method_exists($orderCustomer, 'getVatIds')) {

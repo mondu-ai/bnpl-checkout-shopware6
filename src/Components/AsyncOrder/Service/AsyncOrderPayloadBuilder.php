@@ -8,6 +8,7 @@ use Mondu\MonduPayment\Components\AsyncOrder\AsyncOrderFields;
 use Mondu\MonduPayment\Components\PluginConfig\Service\ConfigService;
 use Mondu\MonduPayment\Services\OrderServices\AbstractOrderLinesService;
 use Mondu\MonduPayment\Util\AddressLines;
+use Mondu\MonduPayment\Util\BuyerAccountDates;
 use Shopware\Core\Checkout\Cart\Cart;
 use Shopware\Core\Checkout\Customer\Aggregate\CustomerAddress\CustomerAddressEntity;
 use Shopware\Core\Checkout\Customer\CustomerEntity;
@@ -129,9 +130,7 @@ class AsyncOrderPayloadBuilder
             'zip_code' => $billingAddress->getZipCode(),
             'is_registered' => !$customer->getGuest(),
             'external_reference_id' => $customer->getCustomerNumber(),
-            'account_created_at' => $customer->getCreatedAt(),
-            'account_updated_at' => $customer->getUpdatedAt(),
-        ];
+        ] + BuyerAccountDates::forCustomer($customer);
 
         $vatIds = $customer->getVatIds();
         $vatId = is_array($vatIds) ? ($vatIds[0] ?? null) : null;
