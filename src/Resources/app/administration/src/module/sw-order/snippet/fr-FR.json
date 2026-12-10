@@ -87,5 +87,26 @@
   "mondu-net-term-select": {
     "days": "jours",
     "notOffered": "non proposé par Mondu"
+  },
+  "sw-customer-mondu": {
+    "account": {
+      "title": "Compte Mondu",
+      "notApplied": "Ce client n'a pas encore demandé de compte Mondu.",
+      "status": "Statut",
+      "buyerUuid": "UUID acheteur Mondu",
+      "company": "Entreprise",
+      "registrationNumber": "Numéro d'immatriculation",
+      "registeredAddress": "Adresse du siège",
+      "totalLimit": "Limite totale",
+      "balance": "Solde dû",
+      "available": "Disponible pour les achats",
+      "lastUpdated": "Dernière mise à jour",
+      "states": {
+        "initiated": "Demande commencée",
+        "pending": "En attente",
+        "accepted": "Approuvé",
+        "declined": "Refusé"
+      }
+    }
   }
 }

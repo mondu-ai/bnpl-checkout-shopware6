@@ -87,5 +87,26 @@
   "mondu-net-term-select": {
     "days": "dagen",
     "notOffered": "niet aangeboden door Mondu"
+  },
+  "sw-customer-mondu": {
+    "account": {
+      "title": "Mondu-account",
+      "notApplied": "Deze klant heeft nog geen Mondu-account aangevraagd.",
+      "status": "Status",
+      "buyerUuid": "Mondu koper-UUID",
+      "company": "Bedrijf",
+      "registrationNumber": "Registratienummer",
+      "registeredAddress": "Geregistreerd adres",
+      "totalLimit": "Totale limiet",
+      "balance": "Openstaand saldo",
+      "available": "Beschikbaar voor aankopen",
+      "lastUpdated": "Laatst bijgewerkt",
+      "states": {
+        "initiated": "Aanvraag gestart",
+        "pending": "In behandeling",
+        "accepted": "Goedgekeurd",
+        "declined": "Afgewezen"
+      }
+    }
   }
 }

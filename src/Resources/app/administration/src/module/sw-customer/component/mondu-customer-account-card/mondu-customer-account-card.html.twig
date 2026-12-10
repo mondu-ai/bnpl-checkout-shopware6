@@ -1,0 +1,30 @@
+{% block mondu_customer_account_card %}
+<mt-card
+    class="mondu-customer-account-card"
+    position-identifier="mondu-customer-account-card"
+    :title="$tc('sw-customer-mondu.account.title')"
+    :is-loading="isLoading"
+>
+    <p v-if="!isLoading && buyers.length === 0">
+        {{ $tc('sw-customer-mondu.account.notApplied') }}
+    </p>
+
+    <div
+        v-for="(buyer, index) in buyers"
+        :key="buyer.id"
+        class="mondu-customer-account-card__buyer"
+        :style="index > 0 ? { marginTop: '24px' } : {}"
+    >
+        <h4 v-if="showSalesChannel">
+            {{ buyer.salesChannel ? buyer.salesChannel.translated.name : buyer.salesChannelId }}
+        </h4>
+
+        <sw-description-list grid="1fr 2fr">
+            <template v-for="row in rows(buyer)" :key="row.label">
+                <dt>{{ $tc('sw-customer-mondu.account.' + row.label) }}</dt>
+                <dd>{{ row.value }}</dd>
+            </template>
+        </sw-description-list>
+    </div>
+</mt-card>
+{% endblock %}

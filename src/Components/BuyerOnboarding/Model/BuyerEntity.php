@@ -31,6 +31,13 @@ class BuyerEntity extends Entity
 
     protected ?string $companyName = null;
 
+    protected ?string $registrationNumber = null;
+
+    /**
+     * The registered address of the company as one line, e.g. "DE, Unter den Linden 16, 10117 Berlin".
+     */
+    protected ?string $registeredAddress = null;
+
     protected ?int $purchasingLimitCents = null;
 
     protected ?int $balanceCents = null;
@@ -74,6 +81,16 @@ class BuyerEntity extends Entity
     public function getCompanyName(): ?string
     {
         return $this->companyName;
+    }
+
+    public function getRegistrationNumber(): ?string
+    {
+        return $this->registrationNumber;
+    }
+
+    public function getRegisteredAddress(): ?string
+    {
+        return $this->registeredAddress;
     }
 
     public function getPurchasingLimitCents(): ?int

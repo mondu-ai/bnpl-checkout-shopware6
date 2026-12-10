@@ -70,6 +70,28 @@ class BuyerOnboardingServiceTest extends TestCase
         );
     }
 
+    public function testStateWebhookStoresTheRegistrationNumberAndTheRegisteredAddress(): void
+    {
+        $this->record('a', 'ref-a', 'pending');
+
+        $this->service()->handleStateWebhook(
+            $this->buyer('ref-a', 'uuid-1', [
+                'registration_number' => 'HRB 12345',
+                'registered_address' => [
+                    'country_code' => 'DE',
+                    'city' => 'Berlin',
+                    'zip_code' => '10117',
+                    'normalized_address' => 'DE, Unter den Linden 16, 10117 Berlin',
+                ],
+            ]),
+            BuyerEntity::STATE_PENDING,
+            Context::createDefaultContext()
+        );
+
+        static::assertSame('HRB 12345', $this->updates[0]['registrationNumber'] ?? null);
+        static::assertSame('DE, Unter den Linden 16, 10117 Berlin', $this->updates[0]['registeredAddress'] ?? null);
+    }
+
     public function testStateWebhookFallsBackToTheBuyerUuid(): void
     {
         $this->record('a', 'ref-a', 'accepted', 'uuid-1');
