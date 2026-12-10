@@ -243,6 +243,14 @@ class BuyerOnboardingService implements ResetInterface
         if (is_string($companyName) && $companyName !== '') {
             $data['companyName'] = $companyName;
         }
+        $registrationNumber = $params['buyer']['registration_number'] ?? null;
+        if (is_scalar($registrationNumber) && (string) $registrationNumber !== '') {
+            $data['registrationNumber'] = (string) $registrationNumber;
+        }
+        $registeredAddress = $params['buyer']['registered_address']['normalized_address'] ?? null;
+        if (is_string($registeredAddress) && $registeredAddress !== '') {
+            $data['registeredAddress'] = mb_substr($registeredAddress, 0, 1024);
+        }
 
         $this->buyerRepository->update(
             array_map(static fn (BuyerEntity $buyer) => ['id' => $buyer->getId()] + $data, array_values($buyers)),
