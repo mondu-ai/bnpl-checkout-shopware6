@@ -51,6 +51,8 @@ class BuyerDefinition extends EntityDefinition
             (new StringField('onboarding_type', 'onboardingType', 50))->addFlags(new Required()),
             (new StringField('state', 'state', 50))->addFlags(new Required()),
             new StringField('company_name', 'companyName'),
+            new StringField('registration_number', 'registrationNumber'),
+            new StringField('registered_address', 'registeredAddress', 1024),
             new IntField('purchasing_limit_cents', 'purchasingLimitCents'),
             new IntField('balance_cents', 'balanceCents'),
             new IntField('max_purchase_value_cents', 'maxPurchaseValueCents'),

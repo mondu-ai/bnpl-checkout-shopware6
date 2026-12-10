@@ -87,5 +87,26 @@
   "mondu-net-term-select": {
     "days": "days",
     "notOffered": "not offered by Mondu"
+  },
+  "sw-customer-mondu": {
+    "account": {
+      "title": "Mondu Account",
+      "notApplied": "This customer has not applied for a Mondu account yet.",
+      "status": "Status",
+      "buyerUuid": "Mondu Buyer UUID",
+      "company": "Company",
+      "registrationNumber": "Registration Number",
+      "registeredAddress": "Registered Address",
+      "totalLimit": "Total Limit",
+      "balance": "Outstanding Balance",
+      "available": "Available for Purchases",
+      "lastUpdated": "Last Updated",
+      "states": {
+        "initiated": "Application started",
+        "pending": "Pending",
+        "accepted": "Approved",
+        "declined": "Declined"
+      }
+    }
   }
 }
