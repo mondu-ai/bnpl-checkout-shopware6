@@ -2,7 +2,7 @@
 
 ## 📋 Overview
 
-This plugin provides Mondu payment integration for Shopware 6.7+ with features:
+This plugin provides Mondu payment integration for Shopware 6.6.5 – 6.7 with features:
 - Multiple payment methods (Invoice, Installments, SEPA, Pay Now)
 - API credentials validation with interactive button
 - Webhook support for order status updates
@@ -11,11 +11,12 @@ This plugin provides Mondu payment integration for Shopware 6.7+ with features:
 
 ## 🔧 Requirements
 
-- Shopware 6.7+
+- Shopware 6.6.5 – 6.7
 - PHP 8.1+
 - Node.js 16+ and npm
 - Composer
 - Mondu merchant account with API credentials
+- One code base for all supported Shopware versions: see [UNIFIED.md](UNIFIED.md)
 
 ## 🚀 Quick Installation
 
@@ -252,4 +253,4 @@ If you encounter issues:
 
 ---
 
-**Note:** This plugin requires Shopware 6.7+ and uses Vite for asset compilation. The build process automatically generates hashed JavaScript files for proper caching.
+**Note:** This plugin requires Shopware 6.6.5 – 6.7 and uses Vite for asset compilation. The build process automatically generates hashed JavaScript files for proper caching.
