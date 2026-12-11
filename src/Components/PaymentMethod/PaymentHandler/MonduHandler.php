@@ -202,7 +202,8 @@ class MonduHandler extends AbstractPaymentHandler
                     }
                 } catch (\Throwable $e) {
                     if (strpos($e->getMessage(), 'cannot be edited') !== false ||
-                        strpos($e->getMessage(), 'was cancelled') !== false) {
+                        strpos($e->getMessage(), 'was cancelled') !== false ||
+                        stripos($e->getMessage(), 'Illegal transition') !== false) {
                         return;
                     } else {
                         throw $e;
