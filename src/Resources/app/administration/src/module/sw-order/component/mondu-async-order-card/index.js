@@ -1,6 +1,8 @@
 import asyncOrderState from '../../async-order-state';
 
-const { Component, Store } = Shopware;
+import { swOrderStore } from '../../../../compat';
+
+const { Component } = Shopware;
 
 /**
  * Shows the Mondu fields on the order-create page whenever the selected payment method is a
@@ -30,15 +32,15 @@ Component.register('mondu-async-order-card', {
 
   computed: {
     salesChannelContext() {
-      return Store.get('swOrder').context;
+      return swOrderStore().context;
     },
 
     customer() {
-      return Store.get('swOrder').customer;
+      return swOrderStore().customer;
     },
 
     contextToken() {
-      return Store.get('swOrder').cart?.token || '';
+      return swOrderStore().cart?.token || '';
     },
 
     salesChannelId() {

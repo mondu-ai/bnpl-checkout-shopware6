@@ -1,4 +1,8 @@
-import template from './mondu-async-order-fields.html.twig';
+import template67 from './mondu-async-order-fields.html.twig';
+import template66 from './mondu-async-order-fields.sw66.html.twig';
+import { pickTemplate } from '../../../../compat';
+
+const template = pickTemplate(template67, template66);
 import asyncOrderState from '../../async-order-state';
 
 const { Component } = Shopware;
