@@ -97,5 +97,10 @@
   "mondu-net-term-select": {
     "days": "Tage",
     "notOffered": "von Mondu nicht angeboten"
-  }
+  },
+  "Confirmed": "Bestätigt",
+  "Cancelled": "Abgebrochen",
+  "Pending": "Ausstehend",
+  "Declined": "Fehlgeschlagen",
+  "Approved": "Genehmigt"
 }

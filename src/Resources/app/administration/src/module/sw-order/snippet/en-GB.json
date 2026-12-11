@@ -95,5 +95,10 @@
   "mondu-net-term-select": {
     "days": "days",
     "notOffered": "not offered by Mondu"
-  }
+  },
+  "Confirmed": "Confirmed",
+  "Cancelled": "Cancelled",
+  "Pending": "Pending",
+  "Declined": "Declined",
+  "Approved": "Approved"
 }
