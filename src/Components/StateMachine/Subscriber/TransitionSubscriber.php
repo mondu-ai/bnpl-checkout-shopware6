@@ -234,10 +234,12 @@ class TransitionSubscriber implements EventSubscriberInterface
         }
 
         // Check if invoice already exists in DB
+        $liveCtx = Context::createDefaultContext();
+
         $allInvoiceCriteria = new Criteria();
         $allInvoiceCriteria->addAssociation('document.documentType');
         $allInvoiceCriteria->addFilter(new EqualsFilter('orderId', $order->getId()));
-        $allInvoices = $this->invoiceDataRepository->search($allInvoiceCriteria, $context);
+        $allInvoices = $this->invoiceDataRepository->search($allInvoiceCriteria, $liveCtx);
 
         $creditNoteTypes = ['credit_note', 'zugferd_credit_note', 'zugferd_embedded_credit_note'];
         $existingInvoice = null;
