@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Mondu\MonduPayment\Components\Order\Subscriber;
 
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Mondu\MonduPayment\Components\PluginConfig\Service\ConfigService;
 use Psr\Log\LoggerInterface;
@@ -118,7 +119,7 @@ class CreditNoteDocumentSubscriber implements EventSubscriberInterface
             'referencedDocumentId' => Uuid::fromHexToBytes($referencedDocumentId),
             'technicalNames' => ['credit_note', 'zugferd_credit_note', 'zugferd_embedded_credit_note'],
         ], [
-            'technicalNames' => Connection::PARAM_STR_ARRAY,
+            'technicalNames' => ArrayParameterType::STRING,
         ]);
 
         if ($result === false || $result === null) {

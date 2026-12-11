@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Mondu\MonduPayment\Tests\CodeReviewFixes;
 
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Mondu\MonduPayment\Components\Order\Subscriber\CreditNoteDocumentSubscriber;
 use Mondu\MonduPayment\Components\PluginConfig\Service\ConfigService;
@@ -17,7 +18,7 @@ use Psr\Log\NullLogger;
 class CreditNoteDocumentSubscriberZugferdTest extends TestCase
 {
     /**
-     * Verify the SQL uses IN clause with all 3 credit note types via PARAM_STR_ARRAY.
+     * Verify the SQL uses IN clause with all 3 credit note types via ArrayParameterType::STRING.
      */
     public function testGetLatestCreditNoteCreatedAtIncludesZugferdTypes(): void
     {
@@ -40,7 +41,7 @@ class CreditNoteDocumentSubscriberZugferdTest extends TestCase
                 }),
                 static::callback(function (array $types): bool {
                     return isset($types['technicalNames'])
-                        && $types['technicalNames'] === Connection::PARAM_STR_ARRAY;
+                        && $types['technicalNames'] === ArrayParameterType::STRING;
                 })
             )
             ->willReturn('2026-05-13 12:00:00');
