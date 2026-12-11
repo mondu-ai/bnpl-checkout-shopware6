@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Mondu\MonduPayment\Components\Order\Service;
 
+use Mondu\MonduPayment\Compat\OrderTransactions;
 use Mondu\MonduPayment\Components\AsyncOrder\AsyncOrderStates;
 use Mondu\MonduPayment\Components\Order\Model\Extension\OrderExtension;
 use Mondu\MonduPayment\Components\Order\Model\OrderDataEntity;
@@ -14,7 +15,6 @@ use Shopware\Core\Framework\Context;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Sorting\FieldSorting;
-use Shopware\Core\Framework\Feature;
 
 /**
  * Decides whether the buyer may change the payment method of an order Mondu has not decided on yet.
@@ -87,10 +87,7 @@ class PaymentChangeLock
         }
 
         // The transaction Shopware itself looks at to decide whether the payment is changeable.
-        $transaction = $order->getPrimaryOrderTransaction();
-        if (!Feature::isActive('v6.8.0.0')) {
-            $transaction = $order->getTransactions()?->last();
-        }
+        $transaction = OrderTransactions::primary($order);
 
         $paymentMethod = $transaction?->getPaymentMethod();
         if ($paymentMethod === null || !MethodHelper::isMonduPayment($paymentMethod)) {

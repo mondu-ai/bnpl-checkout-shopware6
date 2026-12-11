@@ -17,7 +17,6 @@ use Shopware\Core\Framework\Context;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
 use Shopware\Core\System\StateMachine\Aggregation\StateMachineState\StateMachineStateCollection;
-use Shopware\Core\System\StateMachine\Aggregation\StateMachineState\StateMachineStateEntity;
 use Shopware\Core\System\StateMachine\StateMachineEntity;
 use Shopware\Core\System\StateMachine\StateMachineRegistry;
 use Shopware\Core\System\StateMachine\Transition;
@@ -130,11 +129,6 @@ class StateMachineRegistryDecorator extends StateMachineRegistry // we must exte
     }
 
     // not changed methods
-
-    public function getInitialState(string $stateMachineName, Context $context): StateMachineStateEntity
-    {
-        return $this->innerService->getInitialState($stateMachineName, $context);
-    }
 
     public function getAvailableTransitions(string $entityName, string $entityId, string $stateFieldName, Context $context): array
     {
