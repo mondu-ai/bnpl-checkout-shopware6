@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Mondu\MonduPayment\Components\Webhooks\Controller;
 
 use Shopware\Core\Framework\Context;
+use Shopware\Core\PlatformRequest;
 use Mondu\MonduPayment\Components\PluginConfig\Service\ConfigService;
 use Mondu\MonduPayment\Components\Webhooks\Service\WebhookService;
 use Shopware\Storefront\Controller\StorefrontController;
@@ -73,6 +74,16 @@ class WebhooksController extends StorefrontController
                 ]),
                 Response::HTTP_UNAUTHORIZED,
             );
+        }
+
+        // Shopware's storefront routing resolves each incoming request to a sales
+        // channel based on the matching sales_channel_domain.url and stores its id
+        // in the request attributes. We pre-seed WebhookService with that value as
+        // a fallback — handlers then override it via resolveSalesChannelIdFromOrder()
+        // once they find the owning order. If neither works, scope stays null (default).
+        $scFromUrl = $request->attributes->get(PlatformRequest::ATTRIBUTE_SALES_CHANNEL_ID);
+        if (is_string($scFromUrl) && $scFromUrl !== '') {
+            $this->webhookService->setSalesChannelId($scFromUrl);
         }
 
         $topic = $params['topic'];
