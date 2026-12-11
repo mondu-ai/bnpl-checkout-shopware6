@@ -20,3 +20,9 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Tests and tooling
+tests/e2e/node_modules/
+tests/e2e/playwright-report/
+tests/e2e/test-results/
+.phpunit.cache/
