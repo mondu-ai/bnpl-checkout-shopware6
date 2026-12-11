@@ -30,18 +30,27 @@ class CreditNoteController extends AbstractController
     public function cancel(Request $request, string $orderId, string $creditNoteId, Context $context): Response
     {
         try {
+            $liveContext = Context::createDefaultContext();
+
             $creditNoteCriteria = new Criteria();
             $creditNoteCriteria->addFilter(new EqualsFilter('documentId', $creditNoteId));
             $creditNoteEntity = $this->invoiceDataRepository->search($creditNoteCriteria, $context)->first();
+            if ($creditNoteEntity === null) {
+                $creditNoteEntity = $this->invoiceDataRepository->search($creditNoteCriteria, $liveContext)->first();
+            }
 
             if ($creditNoteEntity === null) {
-                return new Response(json_encode(['status' => 'credit_note_not_registered_in_mondu', 'error' => '2']), Response::HTTP_BAD_REQUEST);
+                $this->unlinkCancelledCreditNote($creditNoteId, $context);
+                return new Response(json_encode(['status' => 'ok', 'error' => '0']), Response::HTTP_OK);
             }
 
             $documentCriteria = new Criteria();
             $documentCriteria->addFilter(new EqualsFilter('id', $creditNoteId));
             $documentCriteria->addAssociation('order');
             $document = $this->documentRepository->search($documentCriteria, $context)->first();
+            if ($document === null) {
+                $document = $this->documentRepository->search($documentCriteria, $liveContext)->first();
+            }
 
             if ($document === null) {
                 return new Response(json_encode(['status' => 'document_not_found', 'error' => '2']), Response::HTTP_BAD_REQUEST);
@@ -63,6 +72,9 @@ class CreditNoteController extends AbstractController
                 $invoiceCriteria->addFilter(new EqualsFilter('invoiceNumber', $documentInvoiceNumber));
             }
             $invoiceEntity = $this->invoiceDataRepository->search($invoiceCriteria, $context)->first();
+            if ($invoiceEntity === null) {
+                $invoiceEntity = $this->invoiceDataRepository->search($invoiceCriteria, $liveContext)->first();
+            }
 
             if ($invoiceEntity === null) {
                 return new Response(json_encode(['status' => 'invoice_not_registered_in_mondu', 'error' => '2']), Response::HTTP_BAD_REQUEST);
@@ -99,14 +111,6 @@ class CreditNoteController extends AbstractController
         }
     }
 
-    /**
-     * After a credit note is cancelled at Mondu, detach it from its parent invoice in
-     * Shopware so that Shopware's CreditNoteRenderer no longer counts its credit line
-     * items as "processed" (Shopware considers every credit line item on an order
-     * processed as soon as ANY credit_note/zugferd_(embedded_)credit_note document
-     * references the parent invoice). Without this the merchant cannot create a new
-     * credit note after cancelling all existing ones.
-     */
     private function markCreditNoteAsCancelled(string $creditNoteDocumentId, Context $context): void
     {
         $liveContext = Context::createDefaultContext();
@@ -124,6 +128,14 @@ class CreditNoteController extends AbstractController
         }
     }
 
+    /**
+     * After a credit note is cancelled at Mondu, detach it from its parent invoice in
+     * Shopware so that Shopware's CreditNoteRenderer no longer counts its credit line
+     * items as "processed" (Shopware considers every credit line item on an order
+     * processed as soon as ANY credit_note/zugferd_(embedded_)credit_note document
+     * references the parent invoice). Without this the merchant cannot create a new
+     * credit note after cancelling all existing ones.
+     */
     private function unlinkCancelledCreditNote(string $creditNoteDocumentId, Context $context): void
     {
         try {
