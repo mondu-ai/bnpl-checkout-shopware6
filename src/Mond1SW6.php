@@ -6,6 +6,7 @@ namespace Mondu\MonduPayment;
 
 use Mondu\MonduPayment\Bootstrap\PaymentMethods;
 use Mondu\MonduPayment\Bootstrap\Database;
+use Mondu\MonduPayment\Compat\ShopwareCompatPass;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\EqualsFilter;
 use Shopware\Core\Framework\Plugin;
@@ -55,6 +56,7 @@ class Mond1SW6 extends Plugin
     public function build(ContainerBuilder $container): void
     {
         parent::build($container);
+        $container->addCompilerPass(new ShopwareCompatPass());
 
         $locator = new FileLocator('Resources/config');
 

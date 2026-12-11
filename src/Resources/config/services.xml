@@ -10,10 +10,6 @@
         <import resource="../../Components/*/DependencyInjection/controllers.xml"/>
     </imports>
 
-    <parameters>
-        <parameter key="mondu.plugin.path">%kernel.project_dir%/custom/plugins/Mond1SW6</parameter>
-    </parameters>
-
     <services>
         <defaults autowire="true">
             <tag name="controller.service_arguments"/>
