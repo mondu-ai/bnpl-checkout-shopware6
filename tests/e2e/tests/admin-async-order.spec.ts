@@ -47,6 +47,14 @@ async function systemConfig(a: Api, domain: string): Promise<Record<string, any>
   return res.json()
 }
 
+/** The net terms the Mondu account holds for invoice orders created in the admin, per country. */
+async function asyncInvoiceTerms(a: Api, country: string): Promise<number[]> {
+  const apiToken = (await systemConfig(a, 'Mond1SW6.config'))['Mond1SW6.config.apiToken']
+  const res = await a.ctx.get(`${MONDU_API}/payment_terms?source=async&payment_method=invoice`, { headers: { 'Api-Token': apiToken } })
+  const terms: any[] = (await res.json()).payment_terms || []
+  return terms.filter(term => term.country_code === country).map(term => Number(term.net_term))
+}
+
 async function storefrontChannel(a: Api): Promise<any> {
   const [salesChannel] = await search(a, 'sales-channel', {
     filter: [{ type: 'equals', field: 'typeId', value: '8a243080f92e4c719546314b577cf82b' }],
@@ -372,6 +380,10 @@ async function fillField(field: Locator, value: string): Promise<void> {
  */
 async function pickDate(page: Page, field: Locator, isoDate: string): Promise<void> {
   const [year, month, day] = isoDate.split('-').map(Number)
+  // The 6.6 calendar follows the page while it scrolls, and a click that has to scroll to a day
+  // never finds it at rest. A tall window shows the field and its calendar without scrolling.
+  await page.setViewportSize({ width: 1280, height: 1600 })
+  await field.evaluate(element => element.scrollIntoView({ block: 'center' }))
   await field.locator('input:visible').first().click()
 
   const menu = page.locator('.dp__menu')
@@ -837,14 +849,21 @@ test.describe.serial('PT-5129 — Mondu orders created in the admin (async API)'
     const customer = await createCustomer(a, buyer, 'NL')
 
     await adminLogin(page)
-    // The sandbox account holds net terms for DE only, so invoice has none to offer a Dutch buyer.
     await startAdminOrder(page, customer.customerNumber, INVOICE)
     await addProduct(page, product)
     const card = page.locator('.mondu-async-order-fields')
     await expect(card).toBeVisible({ timeout: 20_000 })
-    await expect(card.locator('.mondu-async-order-fields__no-net-terms')).toBeVisible()
-    await expect(card.locator('.mondu-async-order-fields__net-term')).toHaveCount(0)
-    await expectRefused(page, buyer, /Net term \(days\)/)
+    // Whether invoice has a net term to offer a Dutch buyer depends on the Mondu account.
+    const dutchTerms = await asyncInvoiceTerms(a, 'NL')
+    if (dutchTerms.length === 0) {
+      await expect(card.locator('.mondu-async-order-fields__no-net-terms')).toBeVisible()
+      await expect(card.locator('.mondu-async-order-fields__net-term')).toHaveCount(0)
+      await expectRefused(page, buyer, /Net term \(days\)/)
+    } else {
+      await expect(card.locator('.mondu-async-order-fields__no-net-terms')).toHaveCount(0)
+      await expect.poll(() => shownValue(card.locator('.mondu-async-order-fields__net-term')))
+        .toMatch(new RegExp(`(${dutchTerms.join('|')}) (Tage|days)`))
+    }
 
     // Installments by invoice need no net term; for NL Mondu wants the KVK number.
     await startAdminOrder(page, customer.customerNumber, INSTALLMENT_BY_INVOICE)
@@ -855,10 +874,10 @@ test.describe.serial('PT-5129 — Mondu orders created in the admin (async API)'
     await expectRefused(page, buyer, /Registration ID/)
 
     // With it the order reaches Mondu. The sandbox account has no installment plans for NL, so
-    // Mondu's answer is a refusal, and the merchant is told why in words they can act on.
+    // Mondu's answer is a refusal; its wording depends on how the account is set up.
     await fillField(card.locator('.mondu-async-order-fields__registration-id'), '86653938')
     await page.waitForTimeout(1_000)
-    await expectRefused(page, buyer, /number of installments is not available for this buyer/)
+    await expectRefused(page, buyer, /number of installments is not available for this buyer|payment method not available/)
   })
 
   test('an order Mondu declines is cancelled without asking Mondu to cancel it again', async ({ page }) => {

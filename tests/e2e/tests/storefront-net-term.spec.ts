@@ -9,8 +9,8 @@ import { SHOP_URL, getAdminToken, adminHeaders, registerAndCheckout } from './he
  * source=widget and the payment method). Several terms give a select, a single one is shown
  * as text, none shows nothing. The term goes to Mondu with the order and is checked there.
  * The payment method name stays plain ("Rechnungskauf"), the term is chosen next to it.
- * Runs against the sandbox account, which holds 14, 30, 45, 60 and 90 days for invoice in DE
- * and no 7 days.
+ * Runs against the sandbox account. The terms it holds for invoice in DE are read from Mondu,
+ * so the tests do not depend on one account's set; 7 days is assumed not to be among them.
  */
 
 const MONDU_API = 'https://api.demo.mondu.ai/api/v1'
@@ -64,6 +64,14 @@ async function monduOrderOf(a: Api, email: string): Promise<{ order: any; durati
   return { order: (await res.json()).order, duration: data.duration }
 }
 
+/** The net terms the Mondu account holds for invoice in the storefront checkout of a country. */
+async function heldInvoiceTerms(a: Api, country: string): Promise<number[]> {
+  const apiToken = (await systemConfig(a, 'Mond1SW6.config'))['Mond1SW6.config.apiToken']
+  const res = await a.ctx.get(`${MONDU_API}/payment_terms?source=widget&payment_method=invoice`, { headers: { 'Api-Token': apiToken } })
+  const terms: any[] = (await res.json()).payment_terms || []
+  return terms.filter(term => term.country_code === country).map(term => Number(term.net_term)).sort((x, y) => x - y)
+}
+
 const INVOICE = /Rechnungskauf|Business net|Invoice/i
 
 test.describe.serial('Storefront net term', () => {
@@ -103,16 +111,20 @@ test.describe.serial('Storefront net term', () => {
 
   test('a single term is shown as text and sent', async ({ page }) => {
     test.setTimeout(240_000)
-    await enableInvoiceTerms(a, [45])
+    // A term the account holds, other than the default of 30 days.
+    const held = await heldInvoiceTerms(a, 'DE')
+    const single = held.filter(term => term !== 30).pop() ?? held[0]
+    expect(single, `the account holds a net term for DE: ${held.join(', ')}`).toBeTruthy()
+    await enableInvoiceTerms(a, [single])
     const buyer = `ac.good.${Date.now()}@example.com`
 
     await registerAndCheckout(page, buyer, INVOICE, 'DE', async (checkout: Page) => {
       await expect(checkout.locator('select[name="monduNetTerm"]')).toHaveCount(0)
-      await expect(checkout.locator('.mondu-net-term-single')).toHaveText(/Zahlungsziel: 45 Tage|Payment term: 45 days/)
+      await expect(checkout.locator('.mondu-net-term-single')).toHaveText(new RegExp(`Zahlungsziel: ${single} Tage|Payment term: ${single} days`))
       await expect(checkout.locator('.payment-method-description strong', { hasText: 'Rechnungskauf' })).toHaveText('Rechnungskauf')
     })
 
-    expect((await monduOrderOf(a, buyer)).order.authorized_net_term).toBe(45)
+    expect((await monduOrderOf(a, buyer)).order.authorized_net_term).toBe(single)
   })
 
   test('without enabled terms the checkout shows none and Mondu applies the default', async ({ page }) => {
