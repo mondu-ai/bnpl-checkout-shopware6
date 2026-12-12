@@ -11,6 +11,9 @@
         <testsuite name="AsyncOrder">
             <directory>./AsyncOrder</directory>
         </testsuite>
+        <testsuite name="PayOnAccount">
+            <directory>./PayOnAccount</directory>
+        </testsuite>
         <testsuite name="BuyerOnboarding">
             <directory>./BuyerOnboarding</directory>
         </testsuite>
