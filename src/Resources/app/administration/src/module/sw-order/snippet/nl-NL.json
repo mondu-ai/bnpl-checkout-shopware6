@@ -38,6 +38,7 @@
       "cancelAlreadyCancelledMessage": "Deze factuur is al geannuleerd bij Mondu.",
       "cancelNotSubmittedTitle": "Niet ingediend bij Mondu",
       "cancelNotSubmittedMessage": "Deze factuur is nog niet ingediend bij Mondu. Verzend eerst de bestelling om de factuur in te dienen.",
+      "cancelCreditNoteNotSentMessage": "Deze creditnota is nooit naar Mondu verzonden, dus daar is niets geannuleerd. Het document is nu losgekoppeld van de factuur.",
       "cancelErrorMessage": "Er is een fout opgetreden. Document kon niet worden geannuleerd.",
       "cancelErrorAlreadyCancelled": "Deze kredietnota is al geannuleerd bij Mondu.",
       "cancelErrorNotFound": "Deze kredietnota kon niet worden gevonden bij Mondu.",

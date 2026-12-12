@@ -94,6 +94,11 @@ class CreditNoteSubscriber implements EventSubscriberInterface
                     continue;
                 }
 
+                if ($this->isSharedWithRemainingDocument($entry, $documentIds, $liveContext)) {
+                    // Another document still stands for this credit note at Mondu.
+                    continue;
+                }
+
                 $this->monduClient->setSalesChannelId($order->getSalesChannelId())->cancelCreditNote(
                     $parentInvoice->getExternalInvoiceUuid(),
                     $entry->getExternalInvoiceUuid()
@@ -193,6 +198,9 @@ class CreditNoteSubscriber implements EventSubscriberInterface
                     }
 
                     if ($grossAmountCents <= 0) {
+                        // No credit item is newer than the latest credit note: this document is
+                        // another format of that credit note, not a new one.
+                        $this->linkToExistingCreditNote($latestPrevCN, $invoiceEntity, $order, $payload, $event->getContext());
                         return;
                     }
 
@@ -241,6 +249,83 @@ class CreditNoteSubscriber implements EventSubscriberInterface
         } catch (\Exception $e) {
             $this->log('Create Credit Note Failed', [$event], $e);
         }
+    }
+
+    /**
+     * Registers a credit note document that covers no new credit item under the Mondu
+     * credit note of the document that already covers them. Both documents then show
+     * the same Mondu state, and cancelling either one cancels the credit note.
+     *
+     * @param array<string, mixed> $payload
+     */
+    private function linkToExistingCreditNote(
+        ?InvoiceDataEntity $existingCreditNote,
+        InvoiceDataEntity $invoiceEntity,
+        OrderEntity $order,
+        array $payload,
+        Context $context
+    ): void {
+        $documentId = $payload['id'] ?? null;
+
+        if ($existingCreditNote === null || $documentId === null || $existingCreditNote->getDocumentId() === $documentId) {
+            return;
+        }
+
+        if ($existingCreditNote->getInvoiceState() === 'cancelled' || $existingCreditNote->getExternalInvoiceUuid() === null) {
+            return;
+        }
+
+        // Only documents of the same invoice share a credit note.
+        if ($existingCreditNote->getDocument()?->getReferencedDocumentId() !== $invoiceEntity->getDocumentId()) {
+            return;
+        }
+
+        $ownCriteria = new Criteria();
+        $ownCriteria->addFilter(new EqualsFilter('documentId', $documentId));
+        if ($this->invoiceDataRepository->search($ownCriteria, $context)->getTotal() > 0) {
+            return;
+        }
+
+        $this->invoiceDataRepository->upsert([
+            [
+                InvoiceDataEntity::FIELD_ORDER_ID => $order->getId(),
+                InvoiceDataEntity::FIELD_ORDER_VERSION_ID => $order->getVersionId(),
+                InvoiceDataEntity::FIELD_DOCUMENT_ID => $documentId,
+                InvoiceDataEntity::FIELD_INVOICE_NUMBER => $payload['config']['custom']['creditNoteNumber'],
+                InvoiceDataEntity::FIELD_EXTERNAL_INVOICE_UUID => $existingCreditNote->getExternalInvoiceUuid(),
+            ]
+        ], $context);
+
+        if ($this->configService->isExtendedLogsEnabled()) {
+            $this->logger->info('mondu.INFO: Credit note document linked to an existing Mondu credit note', [
+                'order_id' => $order->getId(),
+                'document_id' => $documentId,
+                'credit_note_uuid' => $existingCreditNote->getExternalInvoiceUuid(),
+            ]);
+        }
+    }
+
+    /**
+     * @param list<string> $deletedDocumentIds
+     */
+    private function isSharedWithRemainingDocument(InvoiceDataEntity $entry, array $deletedDocumentIds, Context $context): bool
+    {
+        $criteria = new Criteria();
+        $criteria->addFilter(new EqualsFilter('orderId', $entry->getOrderId()));
+        $criteria->addFilter(new EqualsFilter('externalInvoiceUuid', $entry->getExternalInvoiceUuid()));
+        $criteria->addFilter(
+            new NotFilter(NotFilter::CONNECTION_AND, [
+                new EqualsAnyFilter('documentId', $deletedDocumentIds)
+            ])
+        );
+
+        foreach ($this->invoiceDataRepository->search($criteria, $context)->getEntities() as $other) {
+            if ($other->getInvoiceState() !== 'cancelled') {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     protected function getOrder(string $orderId, Context $context): OrderEntity

@@ -40,8 +40,9 @@ class CreditNoteController extends AbstractController
             }
 
             if ($creditNoteEntity === null) {
+                // Never sent to Mondu: there is nothing to cancel there, the document is only detached.
                 $this->unlinkCancelledCreditNote($creditNoteId, $context);
-                return new Response(json_encode(['status' => 'ok', 'error' => '0']), Response::HTTP_OK);
+                return new Response(json_encode(['status' => 'not_sent', 'error' => '0']), Response::HTTP_OK);
             }
 
             $documentCriteria = new Criteria();
@@ -88,26 +89,49 @@ class CreditNoteController extends AbstractController
             $status = is_array($cancellation) ? ($cancellation['status'] ?? null) : null;
 
             if ($status === 'already_cancelled') {
-                $this->markCreditNoteAsCancelled($creditNoteId, $context);
-                $this->unlinkCancelledCreditNote($creditNoteId, $context);
+                $this->closeCreditNoteDocuments($creditNoteEntity, $context);
                 return new Response(json_encode(['status' => 'already_cancelled', 'error' => '4']), Response::HTTP_BAD_REQUEST);
             }
 
             if ($status === 'not_found') {
-                $this->markCreditNoteAsCancelled($creditNoteId, $context);
-                $this->unlinkCancelledCreditNote($creditNoteId, $context);
+                $this->closeCreditNoteDocuments($creditNoteEntity, $context);
                 return new Response(json_encode(['status' => 'not_found_in_mondu', 'error' => '2']), Response::HTTP_BAD_REQUEST);
             }
 
             if ($cancellation !== null) {
-                $this->markCreditNoteAsCancelled($creditNoteId, $context);
-                $this->unlinkCancelledCreditNote($creditNoteId, $context);
+                $this->closeCreditNoteDocuments($creditNoteEntity, $context);
                 return new Response(json_encode(['status' => 'ok', 'error' => '0']), Response::HTTP_OK);
             }
 
             return new Response(json_encode(['status' => 'request_failed', 'error' => '1' ]), Response::HTTP_BAD_REQUEST);
         } catch (\Exception) {
             return new Response(json_encode(['status' => 'error', 'error' => '3' ]), Response::HTTP_BAD_REQUEST);
+        }
+    }
+
+    /**
+     * Several documents can stand for one Mondu credit note (e.g. a PDF and a ZUGFeRD
+     * credit note for the same credit items). They are closed together.
+     */
+    private function closeCreditNoteDocuments(InvoiceDataEntity $creditNoteEntity, Context $context): void
+    {
+        $documentIds = [$creditNoteEntity->getDocumentId()];
+
+        try {
+            $criteria = new Criteria();
+            $criteria->addFilter(new EqualsFilter('orderId', $creditNoteEntity->getOrderId()));
+            $criteria->addFilter(new EqualsFilter('externalInvoiceUuid', $creditNoteEntity->getExternalInvoiceUuid()));
+
+            foreach ($this->invoiceDataRepository->search($criteria, Context::createDefaultContext())->getEntities() as $entry) {
+                $documentIds[] = $entry->getDocumentId();
+            }
+        } catch (\Throwable) {
+            // fall back to the requested document only
+        }
+
+        foreach (array_unique($documentIds) as $documentId) {
+            $this->markCreditNoteAsCancelled($documentId, $context);
+            $this->unlinkCancelledCreditNote($documentId, $context);
         }
     }
 

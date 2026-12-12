@@ -38,6 +38,7 @@
       "cancelAlreadyCancelledMessage": "Cette facture a déjà été annulée chez Mondu.",
       "cancelNotSubmittedTitle": "Non soumise à Mondu",
       "cancelNotSubmittedMessage": "Cette facture n'a pas encore été soumise à Mondu. Expédiez d'abord la commande pour soumettre la facture.",
+      "cancelCreditNoteNotSentMessage": "Cet avoir n'a jamais été transmis à Mondu, rien n'y a donc été annulé. Le document est maintenant détaché de la facture.",
       "cancelErrorMessage": "Une erreur s'est produite. Le document n'a pas pu être annulé.",
       "cancelErrorAlreadyCancelled": "Cette note de crédit a déjà été annulée chez Mondu.",
       "cancelErrorNotFound": "Cette note de crédit est introuvable chez Mondu.",
