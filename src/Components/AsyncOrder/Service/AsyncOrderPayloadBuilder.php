@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Mondu\MonduPayment\Components\AsyncOrder\Service;
 
+use Mondu\MonduPayment\Components\BuyerOnboarding\Service\BuyerOnboardingService;
 use Mondu\MonduPayment\Components\AsyncOrder\AsyncOrderFields;
 use Mondu\MonduPayment\Components\PluginConfig\Service\ConfigService;
 use Mondu\MonduPayment\Services\OrderServices\AbstractOrderLinesService;
@@ -36,7 +37,8 @@ class AsyncOrderPayloadBuilder
 
     public function __construct(
         private readonly AbstractOrderLinesService $orderLinesService,
-        private readonly ConfigService $configService
+        private readonly ConfigService $configService,
+        private readonly ?BuyerOnboardingService $buyerOnboardingService = null
     ) {}
 
     /**
@@ -82,6 +84,16 @@ class AsyncOrderPayloadBuilder
                 $salesChannelContext->getContext()
             ),
         ];
+
+        // An approved Mondu buyer orders on their Mondu account.
+        $buyerUuid = $this->buyerOnboardingService?->getAcceptedBuyerUuid(
+            $customer->getId(),
+            $salesChannelContext->getSalesChannelId(),
+            $salesChannelContext->getContext()
+        );
+        if ($buyerUuid !== null) {
+            $payload['buyer']['uuid'] = $buyerUuid;
+        }
 
         $language = $this->resolveLanguageCode($salesChannelContext);
         if ($language !== null) {

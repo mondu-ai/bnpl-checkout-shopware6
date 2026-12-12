@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Mondu\MonduPayment\Tests\CodeReviewFixes;
 
+use Mondu\MonduPayment\Components\BuyerOnboarding\Service\BuyerOnboardingService;
 use Mondu\MonduPayment\Components\PluginConfig\Service\ConfigService;
 use Mondu\MonduPayment\Components\Webhooks\Controller\WebhooksController;
 use Mondu\MonduPayment\Components\Webhooks\Service\WebhookService;
@@ -22,7 +23,7 @@ class WebhooksControllerTimingSafeTest extends TestCase
     {
         $webhookService ??= $this->createMock(WebhookService::class);
         $logger ??= $this->createMock(LoggerInterface::class);
-        return new WebhooksController($configService, $webhookService, $logger);
+        return new WebhooksController($configService, $webhookService, $logger, $this->createMock(BuyerOnboardingService::class));
     }
 
     public function testValidSignatureIsAccepted(): void
