@@ -1,23 +1,28 @@
 # Unified branch: open questions
 
-## ZUGFeRD: кредит-ноты после обычной кредит-ноты
+No open questions. Decisions taken while the branch was built are kept below.
 
-Решено 2026-12-12: обход (`ZugferdCreditNoteRendererDecorator` + `CreditNoteDocumentSubscriber`) остаётся только для Shopware 6.6 (`compat/shopware66.xml`), на 6.7 не включаем.
+## ZUGFeRD credit note after a plain credit note
 
-Почему:
+Decision (2026-12-12): the workaround (`ZugferdCreditNoteRendererDecorator` and
+`CreditNoteDocumentSubscriber`) stays on Shopware 6.6 only (`compat/shopware66.xml`). It is not
+enabled on 6.7.
 
-- Ядро 6.7 согласовано: и `CreditNoteRenderer`, и `ZugferdCreditNoteRenderer` отсеивают уже обработанные кредитные позиции, позиция попадает ровно в один документ. Отказ «no unprocessed credit line items exists» на 6.7.10.0 для той же позиции — правило ядра; на новую позицию ZUGFeRD-кредит-нота создаётся.
-- Ядро 6.6 несогласовано (обычный рендерер не отсеивает, ZUGFeRD отсеивает), поэтому там обход нужен.
+Why:
 
-Проверено на 6.6.10.20 (два документа на одну кредитную позицию, 5 €):
+- The 6.7 core is consistent: `CreditNoteRenderer` and `ZugferdCreditNoteRenderer` both skip credit
+  items that already have a credit note document, so a credit item ends up in exactly one document.
+  A ZUGFeRD credit note for a new credit item is created as usual.
+- The 6.6 core is not: the plain renderer does not skip such items, the ZUGFeRD renderer does.
+  That is why 6.6 needs the workaround.
 
-- Суммы в Mondu не удваиваются: `CreditNoteSubscriber` отправляет только первую кредит-ноту, для второго документа сумма новых позиций равна 0. Порядок (обычная → ZUGFeRD или наоборот) не важен.
-- Второй документ не попадает в `mondu_invoice_data`, в карточке документов у него «Active / Not sent».
+Behaviour on 6.6 when two documents are created for the same credit items:
 
-Исправлено отдельным коммитом (меняет поведение 6.6 относительно 1.9.0):
+- The second document is stored with the Mondu credit note of the first one. Mondu receives one
+  credit note, the document card shows both documents as sent.
+- Cancelling either document cancels the credit note at Mondu and closes both documents. Deleting
+  one of the two documents leaves the credit note at Mondu untouched.
+- Cancelling a document that was never sent to Mondu only detaches it from the invoice, and the
+  document card says so.
 
-- Второй документ на те же кредитные позиции записывается в `mondu_invoice_data` с тем же `external_invoice_uuid`, что и первая кредит-нота: в карточке оба «Sent».
-- Отмена любого из них отменяет кредит-ноту в Mondu и закрывает все документы с этим uuid; удаление одного из двух документов кредит-ноту в Mondu не трогает.
-- Отмена документа, который в Mondu не уходил, отвечает `not_sent`, карточка показывает отдельный текст вместо «Successfully cancelled».
-
-Не затронуто: дубли, созданные до исправления, остаются «Not sent» (миграции данных нет).
+Documents created before this change are not migrated: an older second document stays "Not sent".
