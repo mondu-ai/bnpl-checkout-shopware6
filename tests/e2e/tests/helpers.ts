@@ -209,6 +209,7 @@ export async function registerAndCheckout(
   beforeSubmit?: (page: Page) => Promise<void>
 ): Promise<string> {
   await registerBusinessCustomer(page, email, countryIso)
+  const apiKey = await getStoreApiKey()
 
   // Add product to cart
   await page.goto(`${SHOP_URL}${PRODUCT_URL}`)
