@@ -1,9 +1,5 @@
 # Unified branch: open questions
 
-## P18: Node в GitHub Actions
-
-`releaser.sh` теперь вызывает `bin/build-admin.sh` (нужны Node и доступ к npm-реестру). Скрипт запускается из переиспользуемого workflow `mondu-ai/release-action`; есть ли там Node, не проверено.
-
 ## ZUGFeRD: кредит-ноты после обычной кредит-ноты
 
 Решено 2026-12-12: обход (`ZugferdCreditNoteRendererDecorator` + `CreditNoteDocumentSubscriber`) остаётся только для Shopware 6.6 (`compat/shopware66.xml`), на 6.7 не включаем.
