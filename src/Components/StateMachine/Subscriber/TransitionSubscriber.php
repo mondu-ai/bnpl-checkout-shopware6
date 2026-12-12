@@ -30,6 +30,8 @@ use Shopware\Core\System\StateMachine\StateMachineRegistry;
 use Shopware\Core\System\StateMachine\Transition;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Mondu\MonduPayment\Components\Invoice\InvoiceDataEntity;
+use Shopware\Core\Content\MailTemplate\Subscriber\MailSendSubscriberConfig;
+use Shopware\Core\Content\Flow\Dispatching\Action\SendMailAction;
 
 class TransitionSubscriber implements EventSubscriberInterface
 {
@@ -232,10 +234,12 @@ class TransitionSubscriber implements EventSubscriberInterface
         }
 
         // Check if invoice already exists in DB
+        $liveCtx = Context::createDefaultContext();
+
         $allInvoiceCriteria = new Criteria();
         $allInvoiceCriteria->addAssociation('document.documentType');
         $allInvoiceCriteria->addFilter(new EqualsFilter('orderId', $order->getId()));
-        $allInvoices = $this->invoiceDataRepository->search($allInvoiceCriteria, $context);
+        $allInvoices = $this->invoiceDataRepository->search($allInvoiceCriteria, $liveCtx);
 
         $creditNoteTypes = ['credit_note', 'zugferd_credit_note', 'zugferd_embedded_credit_note'];
         $existingInvoice = null;
@@ -288,9 +292,9 @@ class TransitionSubscriber implements EventSubscriberInterface
             if ($order->getDocuments() && $order->getDocuments()->count() > 0) {
                 // Prefer the document explicitly selected by the admin in the UI
                 $selectedDocumentIds = [];
-                if ($context->hasExtension('mail-attachments')) {
-                    $mailAttachments = $context->getExtension('mail-attachments');
-                    $selectedDocumentIds = $mailAttachments->getDocumentIds();
+                $mailConfig = $context->getExtension(SendMailAction::MAIL_CONFIG_EXTENSION);
+                if ($mailConfig instanceof MailSendSubscriberConfig) {
+                    $selectedDocumentIds = $mailConfig->getDocumentIds();
                 }
 
                 $chosenDoc = null;

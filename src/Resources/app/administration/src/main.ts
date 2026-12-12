@@ -15,6 +15,16 @@ import './decorator/state-styling';
 // Import decorator to show Mondu-specific errors on state machine transitions
 import './decorator/sw-order-state-cards';
 
+// 6.6 only (guarded inside): hide the raw event id in the Flow Builder list
+import './decorator/sw-flow-list';
+
+// Root snippets (plugin configuration and shared labels)
+import rootDe from '../snippet/de-DE.json';
+import rootEn from '../snippet/en-GB.json';
+
+Shopware.Locale.extend('de-DE', rootDe);
+Shopware.Locale.extend('en-GB', rootEn);
+
 // Register snippets for all supported locales
 import snEn from './module/sw-order/snippet/en-GB.json';
 import snDe from './module/sw-order/snippet/de-DE.json';

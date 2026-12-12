@@ -196,11 +196,19 @@ Shopware.Component.override('sw-order-document-card', {
 
     onCancelCreditNote(creditNoteId, orderId) {
       this.creditNoteApiService.cancel(orderId, creditNoteId).then((response) => {
-        this.createNotificationSuccess({
-          title: this.$tc('sw-order-mondu.documentCard.cancelSuccessTitle'),
-          message: this.$tc('sw-order-mondu.documentCard.cancelSuccessMessage')
-        });
-        this.loadMonduStatuses(orderId);
+        if (response?.status === 'not_sent') {
+          this.createNotificationInfo({
+            title: this.$tc('sw-order-mondu.documentCard.cancelNotSubmittedTitle'),
+            message: this.$tc('sw-order-mondu.documentCard.cancelCreditNoteNotSentMessage')
+          });
+        } else {
+          this.createNotificationSuccess({
+            title: this.$tc('sw-order-mondu.documentCard.cancelSuccessTitle'),
+            message: this.$tc('sw-order-mondu.documentCard.cancelSuccessMessage')
+          });
+        }
+        // Reloads the documents as well: other documents of the same credit note are closed with it.
+        this.getList();
       }).catch((error) => {
         const payload = error?.response?.data ?? error ?? {};
         const status = payload.status || '';

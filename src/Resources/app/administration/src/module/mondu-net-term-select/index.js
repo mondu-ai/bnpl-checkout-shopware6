@@ -1,4 +1,8 @@
-import template from './mondu-net-term-select.html.twig';
+import template67 from './mondu-net-term-select.html.twig';
+import template66 from './mondu-net-term-select.sw66.html.twig';
+import { pickTemplate } from '../../compat';
+
+const template = pickTemplate(template67, template66);
 
 /**
  * Net term field of the plugin config. Offers the terms the merchant holds in Mondu for

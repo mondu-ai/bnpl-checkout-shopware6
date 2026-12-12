@@ -70,7 +70,7 @@ class MonduHandler extends AbstractPaymentHandler
         string $paymentMethodId,
         Context $context
     ): bool {
-        return $type === PaymentHandlerType::PAYMENT;
+        return false;
     }
 
     public function pay(
@@ -83,7 +83,7 @@ class MonduHandler extends AbstractPaymentHandler
             $redirectUrl = $this->createOrder($transaction, $context, $request->request->get(self::NET_TERM_FIELD));
         } catch (\Exception $e) {
             throw PaymentException::asyncProcessInterrupted(
-                $transaction->getOrderTransaction()->getId(),
+                $transaction->getOrderTransactionId(),
                 'An error occurred during the communication with external payment gateway' . PHP_EOL . $e->getMessage()
             );
         }
@@ -202,7 +202,8 @@ class MonduHandler extends AbstractPaymentHandler
                     }
                 } catch (\Throwable $e) {
                     if (strpos($e->getMessage(), 'cannot be edited') !== false ||
-                        strpos($e->getMessage(), 'was cancelled') !== false) {
+                        strpos($e->getMessage(), 'was cancelled') !== false ||
+                        stripos($e->getMessage(), 'Illegal transition') !== false) {
                         return;
                     } else {
                         throw $e;

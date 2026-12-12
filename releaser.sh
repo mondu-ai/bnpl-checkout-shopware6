@@ -56,10 +56,12 @@ if [[ $changes == "keep" ]]; then
   git push origin "${default_branch}" -f
 fi
 
+bash bin/build-admin.sh
+
 echo "Creationg Mond1SW6"
 mkdir Mond1SW6
 echo "Generating zip file"
-rsync -r --exclude 'Mond1SW6' --exclude ".env" --exclude ".env.example" --exclude "activate.sh" --exclude "SHOPWARE.md" --exclude "*.DS_Store" ./* Mond1SW6
+rsync -r --exclude 'Mond1SW6' --exclude ".env" --exclude ".env.example" --exclude "activate.sh" --exclude "SHOPWARE.md" --exclude "*.DS_Store" --exclude "tests" --exclude "bin" --exclude "node_modules" --exclude "UNIFIED-OPEN-QUESTIONS.md" ./* Mond1SW6
 zip -r -D "Mond1SW6.zip" Mond1SW6/*    
 rm -r Mond1SW6
 echo "Done"

@@ -40,6 +40,7 @@
       "cancelAlreadyCancelledMessage": "Diese Rechnung wurde bei Mondu bereits storniert.",
       "cancelNotSubmittedTitle": "Nicht an Mondu übermittelt",
       "cancelNotSubmittedMessage": "Diese Rechnung wurde noch nicht an Mondu übermittelt. Versenden Sie die Bestellung zuerst, um die Rechnung zu übermitteln.",
+      "cancelCreditNoteNotSentMessage": "Diese Gutschrift wurde nie an Mondu übermittelt, daher wurde dort nichts storniert. Das Dokument ist jetzt von der Rechnung gelöst.",
       "cancelErrorMessage": "Es ist ein Fehler aufgetreten. Dokument konnte nicht storniert werden.",
       "cancelErrorAlreadyCancelled": "Diese Gutschrift wurde bei Mondu bereits storniert.",
       "cancelErrorNotFound": "Diese Gutschrift konnte bei Mondu nicht gefunden werden.",
@@ -97,5 +98,10 @@
   "mondu-net-term-select": {
     "days": "Tage",
     "notOffered": "von Mondu nicht angeboten"
-  }
+  },
+  "Confirmed": "Bestätigt",
+  "Cancelled": "Abgebrochen",
+  "Pending": "Ausstehend",
+  "Declined": "Fehlgeschlagen",
+  "Approved": "Genehmigt"
 }

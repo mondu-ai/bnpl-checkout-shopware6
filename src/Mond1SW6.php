@@ -6,6 +6,8 @@ namespace Mondu\MonduPayment;
 
 use Mondu\MonduPayment\Bootstrap\PaymentMethods;
 use Mondu\MonduPayment\Bootstrap\Database;
+use Mondu\MonduPayment\Compat\ShopwareCompatPass;
+use Mondu\MonduPayment\Compat\ShopwareVersion;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\EqualsFilter;
 use Shopware\Core\Framework\Plugin;
@@ -20,6 +22,7 @@ use Symfony\Component\Config\Loader\LoaderResolver;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\DirectoryLoader;
 use Symfony\Component\DependencyInjection\Loader\GlobFileLoader;
+use Symfony\Component\DependencyInjection\Loader\XmlFileLoader;
 use Symfony\Component\DependencyInjection\Loader\YamlFileLoader;
 
 class Mond1SW6 extends Plugin
@@ -55,6 +58,7 @@ class Mond1SW6 extends Plugin
     public function build(ContainerBuilder $container): void
     {
         parent::build($container);
+        $container->addCompilerPass(new ShopwareCompatPass());
 
         $locator = new FileLocator('Resources/config');
 
@@ -68,6 +72,11 @@ class Mond1SW6 extends Plugin
 
         $confDir = \rtrim($this->getPath(), '/') . '/Resources/config';
         $configLoader->load($confDir . '/{packages}/*.yaml', 'glob');
+
+        if (ShopwareVersion::isAtLeast($container, '6.6.10.0') && ShopwareVersion::isBelow67($container)) {
+            $compatLoader = new XmlFileLoader($container, new FileLocator($this->getPath() . '/Resources/config/compat'));
+            $compatLoader->load('shopware66.xml');
+        }
     }
 
     public function update(UpdateContext $updateContext): void

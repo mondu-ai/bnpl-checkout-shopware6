@@ -19,7 +19,13 @@ class ShopUrlService
     ) {}
 
     /**
-     * Get shop URL for the given sales channel ID
+     * Get shop URL for the given sales channel ID.
+     *
+     * When a sales channel id is given, the sales-channel domain wins over the
+     * current HTTP_HOST. In the admin context (saving config per sales channel)
+     * HTTP_HOST points to the admin URL, not to the storefront of that channel —
+     * auto-registering a webhook with that URL would produce a wrong address
+     * (e.g. main URL for a French channel that should be mounted under /fr).
      */
     public function getShopUrl(?string $salesChannelId = null): string
     {
@@ -30,6 +36,7 @@ class ShopUrlService
             }
         }
 
+        // No sales channel id (or it had no domain): fall back to the request.
         if (isset($_SERVER['HTTP_ORIGIN'])) {
             return $_SERVER['HTTP_ORIGIN'];
         }
@@ -39,6 +46,7 @@ class ShopUrlService
             return $protocol . '://' . $_SERVER['HTTP_HOST'];
         }
 
+        // Final fallback: get URL from default sales channel
         return $this->getDefaultSalesChannelUrl();
     }
 
@@ -56,7 +64,11 @@ class ShopUrlService
 
         if ($salesChannel && $salesChannel->getDomains()->count() > 0) {
             $domain = $salesChannel->getDomains()->first();
-            $url = $domain->getUrl();
+            $url = rtrim((string) $domain->getUrl(), '/');
+
+            if ($url === '') {
+                return '';
+            }
 
             if (!preg_match('/^https?:\/\//', $url)) {
                 $url = 'https://' . $url;

@@ -265,7 +265,7 @@ class AsyncOrderPayloadBuilder
 
     private function resolveLanguageCode(SalesChannelContext $salesChannelContext): ?string
     {
-        $locale = $salesChannelContext->getLanguageInfo()->localeCode;
+        $locale = $salesChannelContext->getLanguageInfo()?->localeCode ?? '';
 
         if ($locale === '') {
             return null;

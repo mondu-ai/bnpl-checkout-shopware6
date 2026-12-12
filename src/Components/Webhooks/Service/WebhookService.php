@@ -54,6 +54,41 @@ class WebhookService
         return $this;
     }
 
+    /**
+     * Look up the Shopware order by its external reference and pin $this->salesChannelId
+     * to the order's actual sales channel. Called at the top of every webhook handler
+     * so that subsequent config reads (autoTransitionOrderState, orderTransactionState,
+     * extendedLogs, …) resolve to the scope of the sales channel that owns the order,
+     * not to the default scope.
+     *
+     * No-op if the order can't be found — downstream code will throw a MonduException
+     * on its own, and we don't want the scope resolution to mask that.
+     */
+    protected function resolveSalesChannelIdFromOrder($externalReferenceId, $context, $monduId = null): void
+    {
+        try {
+            $orderId = $this->getOrderUuid($externalReferenceId, $context, $monduId);
+        } catch (MonduException $e) {
+            return;
+        }
+
+        /** @var OrderEntity|null $order */
+        $order = $this->orderRepository->search(new Criteria([$orderId]), $context)->first();
+        if ($order === null) {
+            return;
+        }
+
+        $this->salesChannelId = $order->getSalesChannelId();
+
+        if ($this->configService->isExtendedLogsEnabled()) {
+            $this->logger->info('mondu.INFO: Webhook — resolved sales channel from order', [
+                'order_number' => $externalReferenceId,
+                'order_id' => $orderId,
+                'sales_channel_id' => $this->salesChannelId,
+            ]);
+        }
+    }
+
     public function getSecret($key)
     {
         try {
@@ -99,6 +134,8 @@ class WebhookService
             if (!$viban || !$externalReferenceId) {
                 throw new MonduException('Missing params.');
             }
+
+            $this->resolveSalesChannelIdFromOrder($externalReferenceId, $context, $monduId);
 
             // Update vIBAN
             $criteria = new Criteria();
@@ -191,6 +228,8 @@ class WebhookService
                 throw new MonduException('Required params missing');
             }
 
+            $this->resolveSalesChannelIdFromOrder($externalReferenceId, $context, $monduId);
+
             try {
                 // Only transition order state if autoTransitionOrderState is enabled
                 if ($this->configService->setSalesChannelId($this->salesChannelId)->isAutoTransitionOrderStateEnabled()) {
@@ -266,6 +305,8 @@ class WebhookService
             if ($asyncOrderData === null) {
                 return [[ 'message' => 'Not an order created in the admin, nothing to do', 'code' => Response::HTTP_OK ], Response::HTTP_OK];
             }
+
+            $this->resolveSalesChannelIdFromOrder($externalReferenceId, $context, $monduId);
 
             $this->updateOrderData($asyncOrderData, [
                 OrderDataEntity::FIELD_ORDER_STATE => 'authorized',
@@ -387,6 +428,8 @@ class WebhookService
                 $this->log('Required params missing', [$monduId, $externalReferenceId]);
                 throw new MonduException('Required params missing');
             }
+
+            $this->resolveSalesChannelIdFromOrder($externalReferenceId, $context, $monduId);
 
             // Determine if this is declined or canceled based on order_state or topic
             $isDeclined = ($orderState === 'declined') || ($topic === 'order/declined');

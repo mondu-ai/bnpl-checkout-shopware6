@@ -38,6 +38,7 @@
       "cancelAlreadyCancelledMessage": "This invoice has already been cancelled at Mondu.",
       "cancelNotSubmittedTitle": "Not submitted to Mondu",
       "cancelNotSubmittedMessage": "This invoice has not been submitted to Mondu yet. Ship the order first to submit the invoice.",
+      "cancelCreditNoteNotSentMessage": "This credit note was never sent to Mondu, so nothing was cancelled there. The document is now detached from the invoice.",
       "cancelErrorMessage": "An error occurred. Document could not be cancelled.",
       "cancelErrorAlreadyCancelled": "This credit note has already been cancelled at Mondu.",
       "cancelErrorNotFound": "This credit note could not be found at Mondu.",
@@ -95,5 +96,10 @@
   "mondu-net-term-select": {
     "days": "days",
     "notOffered": "not offered by Mondu"
-  }
+  },
+  "Confirmed": "Confirmed",
+  "Cancelled": "Cancelled",
+  "Pending": "Pending",
+  "Declined": "Declined",
+  "Approved": "Approved"
 }
