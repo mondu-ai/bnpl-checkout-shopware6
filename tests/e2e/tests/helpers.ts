@@ -206,7 +206,9 @@ export async function registerAndCheckout(
   email: string,
   paymentMethodName: RegExp,
   countryIso: string = 'DE',
-  beforeSubmit?: (page: Page) => Promise<void>
+  beforeSubmit?: (page: Page) => Promise<void>,
+  // Replaces the wait for the buyer's return to the shop, for a buyer who does not come back.
+  afterPay?: (page: Page) => Promise<void>
 ): Promise<string> {
   await registerBusinessCustomer(page, email, countryIso)
   const apiKey = await getStoreApiKey()
@@ -352,6 +354,11 @@ export async function registerAndCheckout(
     await payBtn.waitFor({ state: 'visible', timeout: 30_000 })
     await payBtn.click()
     console.log('Clicked Mondu pay button')
+
+    if (afterPay) {
+      await afterPay(page)
+      return ''
+    }
 
     await page.waitForURL(`${SHOP_URL}/**`, { timeout: 60_000 })
     console.log(`Returned to shop: ${page.url()}`)

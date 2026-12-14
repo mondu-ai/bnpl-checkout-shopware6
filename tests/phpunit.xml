@@ -17,5 +17,8 @@
         <testsuite name="BuyerOnboarding">
             <directory>./BuyerOnboarding</directory>
         </testsuite>
+        <testsuite name="Checkout">
+            <directory>./Checkout</directory>
+        </testsuite>
     </testsuites>
 </phpunit>

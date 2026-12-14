@@ -29,6 +29,11 @@ use Mondu\MonduPayment\Components\Events\MonduOrderCancelledEvent;
 use Mondu\MonduPayment\Components\AsyncOrder\AsyncOrderStates;
 use Mondu\MonduPayment\Components\Order\Model\OrderDataEntity;
 use Shopware\Core\Framework\Context;
+use Shopware\Core\Framework\DataAbstractionLayer\Search\Sorting\FieldSorting;
+use Shopware\Core\Checkout\Order\OrderStates;
+use Shopware\Core\Checkout\Order\Aggregate\OrderTransaction\OrderTransactionStates;
+use Mondu\MonduPayment\Components\Checkout\Service\HostedCheckoutFinalizer;
+use Mondu\MonduPayment\Components\PaymentMethod\Util\MethodHelper;
 
 class WebhookService
 {
@@ -42,7 +47,8 @@ class WebhookService
         private readonly EntityRepository $orderDataRepository,
         private readonly ConfigService $configService,
         private readonly ShopUrlService $shopUrlService,
-        private readonly EventDispatcherInterface $eventDispatcher
+        private readonly EventDispatcherInterface $eventDispatcher,
+        private readonly HostedCheckoutFinalizer $checkoutFinalizer
     ) {
         $this->salesChannelId = null;
     }
@@ -328,8 +334,8 @@ class WebhookService
      * confirm it by email. The payment waits in "Pending buyer confirmation" until the
      * order/confirmed webhook.
      *
-     * A hosted checkout order passes through authorized as well, while the buyer is still
-     * on the way back to the shop and finalize() handles it. Those are left alone.
+     * A hosted checkout order passes through authorized as well, while the buyer is on the
+     * way back to the shop. It is finalized here, so it does not depend on the buyer's return.
      */
     public function handleAuthorized($params, $context): array
     {
@@ -343,7 +349,7 @@ class WebhookService
 
             $asyncOrderData = $this->findAsyncOrderData($monduId, $context);
             if ($asyncOrderData === null) {
-                return [[ 'message' => 'Not an order created in the admin, nothing to do', 'code' => Response::HTTP_OK ], Response::HTTP_OK];
+                return $this->finalizeHostedCheckout($monduId, $context);
             }
 
             $this->resolveSalesChannelIdFromOrder($externalReferenceId, $context, $monduId);
@@ -364,6 +370,76 @@ class WebhookService
             $this->log('handleAuthorized Webhook Failed', [$params], $e);
             return [[ 'message' => $e->getMessage(), 'code' => $e->getStatusCode() ], $e->getStatusCode()];
         }
+    }
+
+    /**
+     * order/authorized for a storefront order: the buyer paid on the Mondu hosted checkout.
+     * Normally the buyer's return to the shop finalizes the order. A buyer who closes the
+     * page before the redirect never returns, so the webhook finalizes the order instead.
+     */
+    private function finalizeHostedCheckout(string $monduId, Context $context): array
+    {
+        $ok = static fn (string $message): array => [[ 'message' => $message, 'code' => Response::HTTP_OK ], Response::HTTP_OK];
+
+        $criteria = new Criteria();
+        $criteria->addFilter(new EqualsFilter('referenceId', $monduId));
+        $criteria->setLimit(1);
+
+        /** @var OrderDataEntity|null $orderData */
+        $orderData = $this->orderDataRepository->search($criteria, $context)->first();
+        if ($orderData === null) {
+            return $ok('Order not found, nothing to do');
+        }
+
+        $criteria = new Criteria([$orderData->getOrderId()]);
+        $criteria->addAssociation('stateMachineState');
+        $criteria->addAssociation('transactions.paymentMethod');
+        $criteria->addAssociation('transactions.stateMachineState');
+        $criteria->getAssociation('transactions')->addSorting(new FieldSorting('createdAt'));
+
+        /** @var OrderEntity|null $order */
+        $order = $this->orderRepository->search($criteria, $context)->first();
+        $transaction = $order?->getTransactions()?->last();
+        if ($order === null || $transaction === null) {
+            return $ok('Order not found, nothing to do');
+        }
+
+        if ($this->checkoutFinalizer->isFinalized($order->getId(), $monduId, $context)) {
+            return $ok('Order is already finalized');
+        }
+
+        // Only an order still waiting for this payment is finalized: the buyer may have
+        // cancelled it or switched to another payment method in the meantime.
+        $paymentMethod = $transaction->getPaymentMethod();
+        $transactionState = $transaction->getStateMachineState()?->getTechnicalName();
+        if ($paymentMethod === null
+            || !MethodHelper::isMonduPayment($paymentMethod)
+            || !in_array($transactionState, [OrderTransactionStates::STATE_OPEN, OrderTransactionStates::STATE_IN_PROGRESS], true)
+            || $order->getStateMachineState()?->getTechnicalName() === OrderStates::STATE_CANCELLED
+        ) {
+            return $ok('Order does not wait for this payment, nothing to do');
+        }
+
+        $this->salesChannelId = $order->getSalesChannelId();
+        $transaction->setOrder($order);
+
+        try {
+            $finalized = $this->checkoutFinalizer->finalize($transaction, $monduId, $context);
+        } catch (\Throwable $e) {
+            // Not a 200, so Mondu sends the webhook again.
+            $this->log('handleAuthorized Webhook Failed', [$monduId], $e);
+
+            return [[ 'message' => 'Order could not be finalized', 'code' => Response::HTTP_INTERNAL_SERVER_ERROR ], Response::HTTP_INTERNAL_SERVER_ERROR];
+        }
+
+        if ($finalized && $this->configService->setSalesChannelId($this->salesChannelId)->isExtendedLogsEnabled()) {
+            $this->logger->info('mondu.INFO: Order finalized by the order/authorized webhook', [
+                'order_number' => $order->getOrderNumber(),
+                'order_uuid' => $monduId,
+            ]);
+        }
+
+        return $ok($finalized ? 'Order finalized' : 'Order not confirmed');
     }
 
     /**
