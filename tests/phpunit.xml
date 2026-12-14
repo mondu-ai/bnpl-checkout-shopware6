@@ -11,5 +11,14 @@
         <testsuite name="AsyncOrder">
             <directory>./AsyncOrder</directory>
         </testsuite>
+        <testsuite name="PayOnAccount">
+            <directory>./PayOnAccount</directory>
+        </testsuite>
+        <testsuite name="BuyerOnboarding">
+            <directory>./BuyerOnboarding</directory>
+        </testsuite>
+        <testsuite name="Checkout">
+            <directory>./Checkout</directory>
+        </testsuite>
     </testsuites>
 </phpunit>

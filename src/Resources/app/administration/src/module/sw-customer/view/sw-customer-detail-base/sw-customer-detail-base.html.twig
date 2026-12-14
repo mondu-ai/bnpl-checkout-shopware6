@@ -1,0 +1,8 @@
+{% block sw_customer_detail_base_default_addresses_card %}
+    {% parent %}
+
+    <mondu-customer-account-card
+        v-if="customer && customer.id"
+        :customer-id="customer.id"
+    />
+{% endblock %}

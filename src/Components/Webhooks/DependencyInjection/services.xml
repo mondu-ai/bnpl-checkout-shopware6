@@ -19,6 +19,7 @@
           <argument key="$configService" type="service" id="mondu.mondu_config"/>
           <argument key="$shopUrlService" type="service" id="Mondu\MonduPayment\Components\Webhooks\Service\ShopUrlService"/>
           <argument key="$eventDispatcher" type="service" id="event_dispatcher"/>
+          <argument key="$checkoutFinalizer" type="service" id="Mondu\MonduPayment\Components\Checkout\Service\HostedCheckoutFinalizer"/>
         </service>
 
         <service id="Mondu\MonduPayment\Components\Webhooks\Subscriber\ConfigSubscriber">

@@ -610,9 +610,9 @@ test.describe.serial('PT-5129 — Mondu orders created in the admin (async API)'
     }, { timeout: 60_000 }).toEqual([expect.stringMatching(/^INV-ASYNC-/)])
   })
 
-  test('order/authorized leaves orders that were not created in the admin alone', async () => {
+  test('order/authorized for a Mondu order the shop does not know changes nothing', async () => {
     const result = await sendWebhook(a, 'order/authorized', orderNumber, randomUUID())
-    expect(result.message).toMatch(/Not an order created in the admin/)
+    expect(result.message).toMatch(/Order not found, nothing to do/)
   })
 
   test('a SEPA order Mondu reviews waits in "Payment review"', async ({ page }) => {

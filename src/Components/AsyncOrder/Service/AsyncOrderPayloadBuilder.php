@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Mondu\MonduPayment\Components\AsyncOrder\Service;
 
+use Mondu\MonduPayment\Components\BuyerOnboarding\Service\BuyerOnboardingService;
 use Mondu\MonduPayment\Components\AsyncOrder\AsyncOrderFields;
 use Mondu\MonduPayment\Components\PluginConfig\Service\ConfigService;
 use Mondu\MonduPayment\Services\OrderServices\AbstractOrderLinesService;
 use Mondu\MonduPayment\Util\AddressLines;
+use Mondu\MonduPayment\Util\BuyerAccountDates;
 use Shopware\Core\Checkout\Cart\Cart;
 use Shopware\Core\Checkout\Customer\Aggregate\CustomerAddress\CustomerAddressEntity;
 use Shopware\Core\Checkout\Customer\CustomerEntity;
@@ -36,7 +38,8 @@ class AsyncOrderPayloadBuilder
 
     public function __construct(
         private readonly AbstractOrderLinesService $orderLinesService,
-        private readonly ConfigService $configService
+        private readonly ConfigService $configService,
+        private readonly ?BuyerOnboardingService $buyerOnboardingService = null
     ) {}
 
     /**
@@ -82,6 +85,16 @@ class AsyncOrderPayloadBuilder
                 $salesChannelContext->getContext()
             ),
         ];
+
+        // An approved Mondu buyer orders on their Mondu account.
+        $buyerUuid = $this->buyerOnboardingService?->getAcceptedBuyerUuid(
+            $customer->getId(),
+            $salesChannelContext->getSalesChannelId(),
+            $salesChannelContext->getContext()
+        );
+        if ($buyerUuid !== null) {
+            $payload['buyer']['uuid'] = $buyerUuid;
+        }
 
         $language = $this->resolveLanguageCode($salesChannelContext);
         if ($language !== null) {
@@ -129,9 +142,7 @@ class AsyncOrderPayloadBuilder
             'zip_code' => $billingAddress->getZipCode(),
             'is_registered' => !$customer->getGuest(),
             'external_reference_id' => $customer->getCustomerNumber(),
-            'account_created_at' => $customer->getCreatedAt(),
-            'account_updated_at' => $customer->getUpdatedAt(),
-        ];
+        ] + BuyerAccountDates::forCustomer($customer);
 
         $vatIds = $customer->getVatIds();
         $vatId = is_array($vatIds) ? ($vatIds[0] ?? null) : null;

@@ -1,0 +1,45 @@
+{
+    "monduBuyer": {
+        "title": "Mondu-account",
+        "sidebarLink": "Mondu-account",
+        "apply": {
+            "intro": "Vraag een Mondu-account aan om flexibele B2B-betaalmethoden te gebruiken bij het afrekenen.",
+            "tradeAccountIntro": "Open een digitale handelsrekening en betaal meerdere bestellingen met één verzamelfactuur.",
+            "previouslyDeclined": "Uw aanvraag is afgewezen.",
+            "gdprUrl": "https://www.mondu.ai/nl/information-nach-art-13-datenschutzgrundverordnung-fur-kaufer/",
+            "gdprNotice": "Informatie over de verwerking van uw persoonsgegevens door Mondu GmbH vindt u <a href=\"%url%\" target=\"_blank\" rel=\"noopener\">hier</a>.",
+            "consentLabel": "Ik ga akkoord met de verwerking van mijn persoonsgegevens door Mondu GmbH",
+            "button": "Nu aanvragen"
+        },
+        "state": {
+            "pending": "In behandeling",
+            "approved": "Goedgekeurd"
+        },
+        "pending": {
+            "title": "Aanvraag wordt beoordeeld",
+            "text": "Uw aanvraag wordt beoordeeld. Dit duurt meestal tot 48 uur. U ontvangt bericht zodra er een beslissing is genomen."
+        },
+        "approved": {
+            "limitTitle": "Aankooplimiet",
+            "totalLimit": "Totale limiet",
+            "balance": "Openstaand saldo",
+            "available": "Beschikbaar voor aankopen",
+            "eligibleTitle": "Beschikbare betaalmethoden",
+            "paymentMethod": "Betaalmethode",
+            "netTerms": "Betalingstermijn (dagen)",
+            "lastUpdated": "Laatst bijgewerkt: %date%"
+        },
+        "flash": {
+            "consentRequired": "Ga akkoord met de gegevensverwerking voordat u een aanvraag indient.",
+            "alreadyApproved": "U heeft al een goedgekeurd Mondu-account.",
+            "alreadyInReview": "Uw aanvraag wordt al beoordeeld.",
+            "error": "Er is een fout opgetreden bij het verwerken van uw aanvraag. Probeer het opnieuw.",
+            "submitted": "Uw aanvraag is ingediend. U ontvangt bericht zodra deze is beoordeeld.",
+            "cancelled": "De aanvraag is geannuleerd.",
+            "declined": "Uw aanvraag is afgewezen."
+        },
+        "checkout": {
+            "availableLimit": "Uw beschikbare Mondu-aankooplimiet: %amount%"
+        }
+    }
+}

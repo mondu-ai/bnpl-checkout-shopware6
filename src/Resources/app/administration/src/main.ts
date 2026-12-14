@@ -1,4 +1,5 @@
 import './module/sw-order';
+import './module/sw-customer';
 import './init/invoice-service.init';
 import './init/credit_note-service.init';
 import './init/mondu-config-service.init';

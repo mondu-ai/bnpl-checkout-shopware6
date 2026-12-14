@@ -131,13 +131,10 @@ function storeApiHeaders(key: string) {
   return { 'sw-access-key': key, Accept: 'application/json', 'Content-Type': 'application/json' }
 }
 
-export async function registerAndCheckout(
-  page: Page,
-  email: string,
-  paymentMethodName: RegExp,
-  countryIso: string = 'DE',
-  beforeSubmit?: (page: Page) => Promise<void>
-): Promise<string> {
+/**
+ * Registers a business customer (Mondu GmbH, Berlin) through the Store API and logs it in.
+ */
+export async function registerBusinessCustomer(page: Page, email: string, countryIso: string = 'DE'): Promise<void> {
   const apiKey = await getStoreApiKey()
   const ctx = await playwrightRequest.newContext()
 
@@ -202,6 +199,19 @@ export async function registerAndCheckout(
   if (page.url().includes('/account/login')) {
     throw new Error(`Login failed for ${email}. URL: ${page.url()}`)
   }
+}
+
+export async function registerAndCheckout(
+  page: Page,
+  email: string,
+  paymentMethodName: RegExp,
+  countryIso: string = 'DE',
+  beforeSubmit?: (page: Page) => Promise<void>,
+  // Replaces the wait for the buyer's return to the shop, for a buyer who does not come back.
+  afterPay?: (page: Page) => Promise<void>
+): Promise<string> {
+  await registerBusinessCustomer(page, email, countryIso)
+  const apiKey = await getStoreApiKey()
 
   // Add product to cart
   await page.goto(`${SHOP_URL}${PRODUCT_URL}`)
@@ -344,6 +354,11 @@ export async function registerAndCheckout(
     await payBtn.waitFor({ state: 'visible', timeout: 30_000 })
     await payBtn.click()
     console.log('Clicked Mondu pay button')
+
+    if (afterPay) {
+      await afterPay(page)
+      return ''
+    }
 
     await page.waitForURL(`${SHOP_URL}/**`, { timeout: 60_000 })
     console.log(`Returned to shop: ${page.url()}`)

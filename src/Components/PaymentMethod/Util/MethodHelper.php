@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Mondu\MonduPayment\Components\PaymentMethod\Util;
 
 use Mondu\MonduPayment\Bootstrap\PaymentMethods;
+use Mondu\MonduPayment\Components\PaymentMethod\PaymentHandler\MonduBillingStatementHandler;
 use Mondu\MonduPayment\Components\PaymentMethod\PaymentHandler\MonduHandler;
 use Mondu\MonduPayment\Components\PaymentMethod\PaymentHandler\MonduSepaHandler;
 use Mondu\MonduPayment\Components\PaymentMethod\PaymentHandler\MonduInstallmentHandler;
@@ -15,7 +16,7 @@ use Shopware\Core\Checkout\Payment\PaymentMethodEntity;
 class MethodHelper
 {
     const DEFAULT_MONDU_PAYMENT_METHOD = 'invoice';
-    const MONDU_PAYMENT_METHODS = ['invoice', 'direct_debit', 'installment', 'installment_by_invoice', 'pay_now'];
+    const MONDU_PAYMENT_METHODS = ['invoice', 'direct_debit', 'installment', 'installment_by_invoice', 'pay_now', 'billing_statement'];
 
     public static function isMonduPayment(PaymentMethodEntity $paymentMethodEntity): bool
     {
@@ -29,7 +30,8 @@ class MethodHelper
             'mondu_sepa_handler' => 'direct_debit',
             'mondu_installment_handler' => 'installment',
             'mondu_installment_by_invoice_handler' => 'installment_by_invoice',
-            'mondu_pay_now_handler' => 'pay_now'
+            'mondu_pay_now_handler' => 'pay_now',
+            'mondu_billing_statement_handler' => 'billing_statement',
         ];
 
         return $mapping[$paymentMethodName] ?? self::DEFAULT_MONDU_PAYMENT_METHOD;
@@ -43,6 +45,7 @@ class MethodHelper
             'installment' => MonduInstallmentHandler::class,
             'installment_by_invoice' => MonduInstallmentByInvoiceHandler::class,
             'pay_now' => MonduPayNowHandler::class,
+            'billing_statement' => MonduBillingStatementHandler::class,
         ];
 
         return $mapping[$paymentMethodName] ?? '';

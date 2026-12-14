@@ -13,6 +13,9 @@
             <argument key="$fieldStorage" type="service" id="Mondu\MonduPayment\Components\AsyncOrder\Service\AsyncOrderFieldStorage"/>
             <argument key="$paymentMethodRepository" type="service" id="payment_method.repository"/>
             <argument key="$customerAddressRepository" type="service" id="customer_address.repository"/>
+            <argument key="$customerRepository" type="service" id="customer.repository"/>
+            <argument key="$contextPersister" type="service" id="Shopware\Core\System\SalesChannel\Context\SalesChannelContextPersister"/>
+            <argument key="$buyerOnboardingService" type="service" id="Mondu\MonduPayment\Components\BuyerOnboarding\Service\BuyerOnboardingService"/>
             <call method="setContainer">
                 <argument id="service_container" type="service"/>
             </call>

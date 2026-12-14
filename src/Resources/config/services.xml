@@ -27,6 +27,8 @@
             <argument key="$logger" type="service" id="monolog.logger.mondu"/>
             <argument key="$eventDispatcher" type="service" id="event_dispatcher"/>
             <argument key="$netTermOfferService" type="service" id="Mondu\MonduPayment\Components\Checkout\Service\NetTermOfferService"/>
+            <argument key="$checkoutFinalizer" type="service" id="Mondu\MonduPayment\Components\Checkout\Service\HostedCheckoutFinalizer"/>
+            <argument key="$buyerOnboardingService" type="service" id="Mondu\MonduPayment\Components\BuyerOnboarding\Service\BuyerOnboardingService"/>
             <tag name="shopware.payment.method" />
         </service>
 
@@ -42,6 +44,8 @@
             <argument key="$logger" type="service" id="monolog.logger.mondu"/>
             <argument key="$eventDispatcher" type="service" id="event_dispatcher"/>
             <argument key="$netTermOfferService" type="service" id="Mondu\MonduPayment\Components\Checkout\Service\NetTermOfferService"/>
+            <argument key="$checkoutFinalizer" type="service" id="Mondu\MonduPayment\Components\Checkout\Service\HostedCheckoutFinalizer"/>
+            <argument key="$buyerOnboardingService" type="service" id="Mondu\MonduPayment\Components\BuyerOnboarding\Service\BuyerOnboardingService"/>
             <tag name="shopware.payment.method" />
         </service>
 
@@ -57,6 +61,8 @@
             <argument key="$logger" type="service" id="monolog.logger.mondu"/>
             <argument key="$eventDispatcher" type="service" id="event_dispatcher"/>
             <argument key="$netTermOfferService" type="service" id="Mondu\MonduPayment\Components\Checkout\Service\NetTermOfferService"/>
+            <argument key="$checkoutFinalizer" type="service" id="Mondu\MonduPayment\Components\Checkout\Service\HostedCheckoutFinalizer"/>
+            <argument key="$buyerOnboardingService" type="service" id="Mondu\MonduPayment\Components\BuyerOnboarding\Service\BuyerOnboardingService"/>
             <tag name="shopware.payment.method" />
         </service>
 
@@ -72,6 +78,8 @@
             <argument key="$logger" type="service" id="monolog.logger.mondu"/>
             <argument key="$eventDispatcher" type="service" id="event_dispatcher"/>
             <argument key="$netTermOfferService" type="service" id="Mondu\MonduPayment\Components\Checkout\Service\NetTermOfferService"/>
+            <argument key="$checkoutFinalizer" type="service" id="Mondu\MonduPayment\Components\Checkout\Service\HostedCheckoutFinalizer"/>
+            <argument key="$buyerOnboardingService" type="service" id="Mondu\MonduPayment\Components\BuyerOnboarding\Service\BuyerOnboardingService"/>
             <tag name="shopware.payment.method" />
         </service>
 
@@ -87,6 +95,25 @@
             <argument key="$logger" type="service" id="monolog.logger.mondu"/>
             <argument key="$eventDispatcher" type="service" id="event_dispatcher"/>
             <argument key="$netTermOfferService" type="service" id="Mondu\MonduPayment\Components\Checkout\Service\NetTermOfferService"/>
+            <argument key="$checkoutFinalizer" type="service" id="Mondu\MonduPayment\Components\Checkout\Service\HostedCheckoutFinalizer"/>
+            <argument key="$buyerOnboardingService" type="service" id="Mondu\MonduPayment\Components\BuyerOnboarding\Service\BuyerOnboardingService"/>
+            <tag name="shopware.payment.method" />
+        </service>
+
+        <service id="Mondu\MonduPayment\Components\PaymentMethod\PaymentHandler\MonduBillingStatementHandler">
+            <argument type="service" id="Shopware\Core\Checkout\Order\Aggregate\OrderTransaction\OrderTransactionStateHandler"/>
+            <argument type="service" id="mondu.mondu_api"/>
+            <argument key="$productRepository" type="service" id="product.repository"/>
+            <argument key="$orderDataRepository" type="service" id="mondu_order_data.repository"/>
+            <argument key="$configService" type="service" id="mondu.mondu_config"/>
+            <argument key="$orderLinesService" type="service" id="Mondu\MonduPayment\Services\OrderServices\AbstractOrderLinesService"/>
+            <argument key="$orderRepository" type="service" id="order.repository"/>
+            <argument key="$orderTransactionRepository" type="service" id="order_transaction.repository"/>
+            <argument key="$logger" type="service" id="monolog.logger.mondu"/>
+            <argument key="$eventDispatcher" type="service" id="event_dispatcher"/>
+            <argument key="$netTermOfferService" type="service" id="Mondu\MonduPayment\Components\Checkout\Service\NetTermOfferService"/>
+            <argument key="$checkoutFinalizer" type="service" id="Mondu\MonduPayment\Components\Checkout\Service\HostedCheckoutFinalizer"/>
+            <argument key="$buyerOnboardingService" type="service" id="Mondu\MonduPayment\Components\BuyerOnboarding\Service\BuyerOnboardingService"/>
             <tag name="shopware.payment.method" />
         </service>
 
@@ -118,6 +145,16 @@
             <argument key="$configService" type="service" id="mondu.mondu_config"/>
             <argument key="$monduOperationService" type="service" id="Mondu\MonduPayment\Components\MonduApi\Service\MonduOperationService"/>
             <argument key="$logger" type="service" id="monolog.logger.mondu"/>
+            <argument key="$buyerOnboardingService" type="service" id="Mondu\MonduPayment\Components\BuyerOnboarding\Service\BuyerOnboardingService"/>
+        </service>
+
+        <service id="Mondu\MonduPayment\Components\Checkout\Service\HostedCheckoutFinalizer">
+            <argument key="$monduClient" type="service" id="mondu.mondu_api"/>
+            <argument key="$orderDataRepository" type="service" id="mondu_order_data.repository"/>
+            <argument key="$transactionStateHandler" type="service" id="Shopware\Core\Checkout\Order\Aggregate\OrderTransaction\OrderTransactionStateHandler"/>
+            <argument key="$configService" type="service" id="mondu.mondu_config"/>
+            <argument key="$lockFactory" type="service" id="lock.factory"/>
+            <argument key="$logger" type="service" id="monolog.logger.mondu"/>
         </service>
 
         <service id="Mondu\MonduPayment\Components\Checkout\Service\NetTermOfferService">
@@ -130,6 +167,7 @@
             <tag name="kernel.event_subscriber" />
             <argument key="$paymentMethodFilterService" type="service" id="Mondu\MonduPayment\Components\Checkout\Service\PaymentMethodFilterService"/>
             <argument key="$netTermOfferService" type="service" id="Mondu\MonduPayment\Components\Checkout\Service\NetTermOfferService"/>
+            <argument key="$buyerOnboardingService" type="service" id="Mondu\MonduPayment\Components\BuyerOnboarding\Service\BuyerOnboardingService"/>
         </service>
 
         <service id="Mondu\MonduPayment\Components\Checkout\Decorator\CheckoutGatewayRouteDecorator"

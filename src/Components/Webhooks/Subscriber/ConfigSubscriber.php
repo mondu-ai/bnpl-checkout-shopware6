@@ -46,6 +46,19 @@ class ConfigSubscriber implements EventSubscriberInterface
             }
         }
         
+        // Existing installations registered their webhooks before buyer onboarding existed,
+        // and the registration hash does not change on a plugin update, so turning the
+        // feature on registers the buyer topics.
+        if ($event->getKey() === 'Mond1SW6.config.buyerOnboardingEnabled' && $event->getValue()) {
+            $this->registerBuyerTopics($salesChannelId);
+
+            if ($salesChannelId === null) {
+                foreach ($this->configService->getSalesChannelIdsWithOwnApiToken() as $channelId) {
+                    $this->registerBuyerTopics($channelId);
+                }
+            }
+        }
+
         // Handle Sandbox mode change
         if ($event->getKey() == 'Mond1SW6.config.sandbox') {
             // Get current API token
@@ -70,6 +83,16 @@ class ConfigSubscriber implements EventSubscriberInterface
         }
     }
     
+    private function registerBuyerTopics(?string $salesChannelId): void
+    {
+        $config = $this->configService->setSalesChannelId($salesChannelId);
+        if (!$config->getApiToken() || !$config->getApiTokenValid()) {
+            return;
+        }
+
+        $this->webhookService->setSalesChannelId($salesChannelId)->registerBuyerTopics();
+    }
+
     /**
      * Check if webhooks need to be registered based on configuration hash
      */

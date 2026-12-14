@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Mondu\MonduPayment\Components\AsyncOrder;
 
+use Mondu\MonduPayment\Components\BuyerOnboarding\Service\BuyerOnboardingService;
+
 /**
  * Fields the merchant fills in the admin when creating an order paid with Mondu.
  *
@@ -141,7 +143,8 @@ final class AsyncOrderFields
     /**
      * Payment methods the admin may not create an order with.
      *
-     * Pay now is left out of admin orders, as in the Magento module.
+     * Pay now is left out of admin orders, as in the Magento module. Pay on account is offered
+     * there only to approved buyers, see BuyerOnboardingService::canPayOnAccount().
      */
     public const ADMIN_EXCLUDED_METHODS = ['pay_now'];
 
@@ -216,6 +219,11 @@ final class AsyncOrderFields
      */
     public static function requiredForOrder(string $method, ?string $countryCode, ?string $category): array
     {
+        // Pay on account goes on the buyer's Mondu account, which already holds the company details.
+        if ($method === BuyerOnboardingService::PAY_ON_ACCOUNT_METHOD) {
+            return [];
+        }
+
         $required = array_merge(self::requiredFor($method), self::requiredForCategory($category));
 
         if (self::isRegistrationIdRequired($countryCode)) {

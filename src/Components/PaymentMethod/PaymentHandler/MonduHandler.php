@@ -18,18 +18,20 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Mondu\MonduPayment\Components\MonduApi\Service\MonduClient;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
+use Mondu\MonduPayment\Components\Checkout\Service\HostedCheckoutFinalizer;
 use Mondu\MonduPayment\Components\Checkout\Service\NetTermOfferService;
 use Mondu\MonduPayment\Components\PaymentMethod\Util\MethodHelper;
 use Mondu\MonduPayment\Components\PluginConfig\Service\ConfigService;
 use Shopware\Core\Checkout\Cart\Cart;
 use Shopware\Core\Framework\Context;
+use Mondu\MonduPayment\Components\BuyerOnboarding\Service\BuyerOnboardingService;
 use Shopware\Core\Framework\Struct\Struct;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\EqualsFilter;
-use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\NotFilter;
 use Psr\Log\LoggerInterface;
 use Mondu\MonduPayment\Util\AddressLines;
 use Mondu\MonduPayment\Components\AsyncOrder\AsyncOrderStates;
+use Mondu\MonduPayment\Util\BuyerAccountDates;
 
 class MonduHandler extends AbstractPaymentHandler
 {
@@ -62,7 +64,9 @@ class MonduHandler extends AbstractPaymentHandler
         private readonly EntityRepository $orderTransactionRepository,
         private readonly LoggerInterface $logger,
         private readonly EventDispatcherInterface $eventDispatcher,
-        private readonly NetTermOfferService $netTermOfferService
+        private readonly NetTermOfferService $netTermOfferService,
+        private readonly HostedCheckoutFinalizer $checkoutFinalizer,
+        private readonly ?BuyerOnboardingService $buyerOnboardingService = null
     ) {}
 
     public function supports(
@@ -116,78 +120,15 @@ class MonduHandler extends AbstractPaymentHandler
             }
 
             if ($paymentState === self::PAYMENT_STATE_SUCCESS) {
-                $paymentOrderUuid = $request->query->get('order_uuid');
+                $paymentOrderUuid = (string) $request->query->get('order_uuid');
 
-                $confirmResponseState = $this->monduClient->setSalesChannelId($salesChannelId)->confirmOrder(
-                    $paymentOrderUuid,
-                    ['external_reference_id' => $order->getOrderNumber()]
-                );
-
-                if (!$this->isOrderConfirmed($confirmResponseState)) {
-                    $this->logger->error('mondu.ERROR: Order confirmation failed', [
-                        'order_number' => $order->getOrderNumber(),
-                        'order_uuid' => $paymentOrderUuid,
-                        'confirmResponseState' => $confirmResponseState,
-                        'expected' => 'confirmed or pending'
-                    ]);
-
+                // The order/authorized webhook finalizes the same order, so the steps live in one
+                // service that runs them once, whoever comes first.
+                if (!$this->checkoutFinalizer->finalize($orderTransaction, $paymentOrderUuid, $context)) {
                     throw PaymentException::customerCanceled(
                         $transactionId,
                         'Order not confirmed.'
                     );
-                }
-
-                $this->monduClient
-                     ->setSalesChannelId($salesChannelId)
-                     ->updateExternalInfo(
-                         $paymentOrderUuid,
-                         ['external_reference_id' => $order->getOrderNumber()]
-                     );
-
-                $this->createLocalOrder($transaction, $paymentOrderUuid, $context);
-
-                $orderTransactionState = $this->configService->setSalesChannelId($salesChannelId)->orderTransactionState();
-
-                $paymentMethod = $orderTransaction->getPaymentMethod();
-                $paymentHandlerIdentifier = $paymentMethod ? $paymentMethod->getHandlerIdentifier() : '';
-                $isPayNow = str_contains($paymentHandlerIdentifier, 'MonduPayNowHandler');
-
-                try {
-                    if ($confirmResponseState == self::RESPONSE_STATE_PENDING) {
-                        // Mondu requires manual review — always set to "Unconfirmed" regardless of configured state
-                        if ($this->configService->isExtendedLogsEnabled()) {
-                            $this->logger->info('mondu.INFO: Mondu returned pending - setting to processUnconfirmed', [
-                                'order_number' => $order->getOrderNumber(),
-                                'confirmResponseState' => $confirmResponseState,
-                                'orderTransactionState' => $orderTransactionState,
-                                'isPayNow' => $isPayNow
-                            ]);
-                        }
-                        $this->transactionStateHandler->processUnconfirmed($transactionId, $context);
-                    } elseif ($isPayNow) {
-                        if ($this->configService->isExtendedLogsEnabled()) {
-                            $this->logger->info('mondu.INFO: Pay Now with confirmed - setting to paid', [
-                                'order_number' => $order->getOrderNumber(),
-                                'confirmResponseState' => $confirmResponseState
-                            ]);
-                        }
-                        $this->transactionStateHandler->paid($transactionId, $context);
-                    } elseif ($orderTransactionState == self::ORDER_TRANSACTION_STATE_AUTHORIZED) {
-                        $this->transactionStateHandler->authorize($transactionId, $context);
-                    } else {
-                        $this->transactionStateHandler->paid($transactionId, $context);
-                    }
-                } catch (\Throwable $e) {
-                    if (strpos($e->getMessage(), 'cannot be edited') !== false ||
-                        strpos($e->getMessage(), 'was cancelled') !== false) {
-                        $this->logger->warning('mondu.WARNING: Order was cancelled during transaction state change, this should not affect the customer', [
-                            'order_id' => $order->getId(),
-                            'order_number' => $order->getOrderNumber(),
-                            'error' => $e->getMessage()
-                        ]);
-                    } else {
-                        throw $e;
-                    }
                 }
             } else {
                 try {
@@ -296,6 +237,26 @@ class MonduHandler extends AbstractPaymentHandler
         $orderTransaction = $this->getOrderTransaction($transaction->getOrderTransactionId(), $context);
         $order = $orderTransaction->getOrder();
         $salesChannelId = $order->getSalesChannelId();
+
+        // Pay on account works only on the Mondu account of a buyer approved through the Digital Trade Account,
+        // the same rule as the payment method list (a Store API client can pick any method).
+        if (($orderData['payment_method'] ?? null) === BuyerOnboardingService::PAY_ON_ACCOUNT_METHOD
+            && (empty($orderData['buyer']['uuid'])
+                || !$this->buyerOnboardingService?->isPayOnAccountBuyer(
+                    $order->getOrderCustomer()?->getCustomerId(),
+                    $salesChannelId,
+                    $context
+                ))
+        ) {
+            $this->logger->error('mondu.ERROR: Pay on account without an approved Mondu buyer', [
+                'order_number' => $order->getOrderNumber(),
+            ]);
+            throw PaymentException::asyncProcessInterrupted(
+                $transaction->getOrderTransactionId(),
+                'Pay on account needs an approved Mondu account'
+            );
+        }
+
         $monduOrder = $this->monduClient->setSalesChannelId($salesChannelId)->createOrder($orderData);
 
         if ($monduOrder === null || !isset($monduOrder['hosted_checkout_url'])) {
@@ -416,7 +377,7 @@ class MonduHandler extends AbstractPaymentHandler
             'declined_url' => $returnUrl . '&payment=declined',
             'external_reference_id' => $externalReferenceId,
             'gross_amount_cents' => round($order->getPrice()->getTotalPrice() * 100),
-            'buyer' => $this->buildBuyerPayload($order, $addressLine1, $addressLine2),
+            'buyer' => $this->buildBuyerPayload($order, $addressLine1, $addressLine2, $context),
             'billing_address' => [
                 'address_line1' => $addressLine1,
                 'address_line2' => $addressLine2,
@@ -479,7 +440,7 @@ class MonduHandler extends AbstractPaymentHandler
         return in_array($language, self::SUPPORTED_LANGUAGES, true) ? $language : null;
     }
 
-    private function buildBuyerPayload($order, string $addressLine1, ?string $addressLine2): array
+    private function buildBuyerPayload($order, string $addressLine1, ?string $addressLine2, Context $context): array
     {
         $orderCustomer = $order->getOrderCustomer();
         $billingAddress = $order->getBillingAddress();
@@ -496,9 +457,7 @@ class MonduHandler extends AbstractPaymentHandler
             'zip_code' => $billingAddress->getZipCode(),
             'is_registered' => !$customer->getGuest(),
             'external_reference_id' => $customer->getCustomerNumber(),
-            'account_created_at' => $customer->getCreatedAt(),
-            'account_updated_at' => $customer->getUpdatedAt(),
-        ];
+        ] + BuyerAccountDates::forCustomer($customer);
 
         $vatId = $billingAddress->getVatId();
         if (($vatId === null || $vatId === '') && method_exists($orderCustomer, 'getVatIds')) {
@@ -512,72 +471,28 @@ class MonduHandler extends AbstractPaymentHandler
             $buyer['vat_number'] = (string) $vatId;
         }
 
+        // An approved Mondu buyer orders on their Mondu account.
+        $buyerUuid = $this->buyerOnboardingService?->getAcceptedBuyerUuid(
+            $orderCustomer->getCustomerId(),
+            $order->getSalesChannelId(),
+            $context
+        );
+        if ($buyerUuid !== null) {
+            $buyer['uuid'] = $buyerUuid;
+        }
+
         return $buyer;
     }
 
     public function createLocalOrder($transaction, $orderUuid, $context) {
         $orderTransaction = $this->getOrderTransaction($transaction->getOrderTransactionId(), $context);
-        $order = $orderTransaction->getOrder();
-        $salesChannelId = $order->getSalesChannelId();
-        $monduOrder = $this->monduClient->setSalesChannelId($salesChannelId)->getMonduOrder($orderUuid);
 
-        if (!$monduOrder) {
-            throw PaymentException::asyncProcessInterrupted($transaction->getOrderTransactionId(), 'Could not fetch Mondu Order.');
-        }
-
-        $this->orderDataRepository->upsert([
-            [
-                OrderDataEntity::FIELD_ORDER_ID => $order->getId(),
-                OrderDataEntity::FIELD_ORDER_VERSION_ID => $order->getVersionId(),
-                OrderDataEntity::FIELD_REFERENCE_ID => $monduOrder['uuid'],
-                OrderDataEntity::FIELD_ORDER_STATE => $monduOrder['state'],
-                OrderDataEntity::FIELD_VIBAN => $monduOrder['bank_account']['iban'],
-                OrderDataEntity::FIELD_DURATION => $monduOrder['authorized_net_term'],
-                OrderDataEntity::FIELD_EXTERNAL_REFERENCE_ID => $monduOrder['external_reference_id'] ?? null,
-                OrderDataEntity::FIELD_IS_SUCCESSFUL => true,
-            ]
-        ], $context);
-
-        $this->deleteStaleOrderData($order->getId(), $monduOrder['uuid'], $context);
-    }
-
-    private function deleteStaleOrderData(string $orderId, string $activeReferenceId, Context $context): void
-    {
-        try {
-            $criteria = new Criteria();
-            $criteria->addFilter(new EqualsFilter('orderId', $orderId));
-            $criteria->addFilter(new EqualsFilter('successful', false));
-            $criteria->addFilter(new NotFilter(NotFilter::CONNECTION_AND, [
-                new EqualsFilter('referenceId', $activeReferenceId),
-            ]));
-
-            $ids = $this->orderDataRepository->searchIds($criteria, $context)->getIds();
-
-            if (empty($ids)) {
-                return;
-            }
-
-            $deletePayload = array_map(fn($id) => ['id' => $id], $ids);
-            $this->orderDataRepository->delete($deletePayload, $context);
-
-            if ($this->configService->isExtendedLogsEnabled()) {
-                $this->logger->info('mondu.INFO: Deleted stale order data entries', [
-                    'order_id' => $orderId,
-                    'active_reference_id' => $activeReferenceId,
-                    'deleted_count' => count($ids),
-                ]);
-            }
-        } catch (\Throwable $e) {
-            $this->logger->warning('mondu.WARNING: Failed to delete stale order data', [
-                'order_id' => $orderId,
-                'error' => $e->getMessage(),
-            ]);
-        }
-    }
-
-    protected function isOrderConfirmed($confirmResponseState)
-    {
-        return in_array($confirmResponseState, [self::RESPONSE_STATE_CONFIRMED, self::RESPONSE_STATE_PENDING]);
+        $this->checkoutFinalizer->storeOrderData(
+            $orderTransaction->getOrder(),
+            $transaction->getOrderTransactionId(),
+            $orderUuid,
+            $context
+        );
     }
 
     /**
