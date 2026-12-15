@@ -29,7 +29,7 @@ REDIS_CONTAINER="${REDIS_CONTAINER:-redis}"
 # so the controller reads the freshly-seeded secret.
 REDIS_SYSTEM_DB="${REDIS_SYSTEM_DB:-0}"
 NGINX_HOST="${NGINX_HOST:-nginx-sw66}"
-HOST="${HOST:-sw66-ivan-local.casa-kuhl.de}"
+HOST="${HOST:?Set HOST to the shop host name}"
 FRENCH_SC_HEX="019DB6A081A971CAACF1C1F32EC9722E"
 
 SECRET_DEFAULT="default-scope-secret-${RANDOM}"
