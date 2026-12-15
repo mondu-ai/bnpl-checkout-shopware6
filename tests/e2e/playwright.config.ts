@@ -1,6 +1,9 @@
 import { defineConfig } from '@playwright/test'
 
-const SHOP_URL = process.env.SHOP_URL || 'https://sw66-ivan-local.casa-kuhl.de'
+const SHOP_URL = process.env.SHOP_URL
+if (!SHOP_URL) {
+  throw new Error('Set SHOP_URL, SW_ADMIN_USER and SW_ADMIN_PASS for the shop under test')
+}
 
 export default defineConfig({
   testDir: './tests',

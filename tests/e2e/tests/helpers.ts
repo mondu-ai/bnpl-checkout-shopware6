@@ -1,8 +1,8 @@
 import { request as playwrightRequest, type Page } from '@playwright/test'
 
-export const SHOP_URL = process.env.SHOP_URL || 'https://sw66-ivan-local.casa-kuhl.de'
-export const ADMIN_USER = process.env.SW_ADMIN_USER || 'demo'
-export const ADMIN_PASS = process.env.SW_ADMIN_PASS || 'Passwort,123456'
+export const SHOP_URL = process.env.SHOP_URL || ''
+export const ADMIN_USER = process.env.SW_ADMIN_USER || ''
+export const ADMIN_PASS = process.env.SW_ADMIN_PASS || ''
 export const STORE_API_KEY = process.env.STORE_API_KEY || ''
 
 export async function getAdminToken(apiContext?: any): Promise<{ token: string; ctx: any }> {
