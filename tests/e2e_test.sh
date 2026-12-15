@@ -5,10 +5,12 @@ set -euo pipefail
 # Runs inside shop-sw66 container against real Shopware via nginx-sw66
 
 NGINX="http://nginx-sw66"
-HOST="sw66-ivan-local.casa-kuhl.de"
+HOST="${HOST:?Set HOST to the shop host name}"
+ADMIN_USER="${ADMIN_USER:?Set ADMIN_USER}"
+ADMIN_PASS="${ADMIN_PASS:?Set ADMIN_PASS}"
 DB_HOST="db"
 DB_USER="admin"
-DB_PASS="6dfaz9grfEfHBP7GUwv9GCxGKEvX2L"
+DB_PASS="${DB_PASS:?Set DB_PASS}"
 DB_NAME="sw66_db"
 PASS=0
 FAIL=0
@@ -23,7 +25,7 @@ get_token() {
         -H "Host: $HOST" \
         -H "X-Forwarded-Proto: https" \
         -H "Content-Type: application/json" \
-        -d '{"client_id":"administration","grant_type":"password","scopes":"write","username":"demo","password":"shopware"}' \
+        -d "{\"client_id\":\"administration\",\"grant_type\":\"password\",\"scopes\":\"write\",\"username\":\"$ADMIN_USER\",\"password\":\"$ADMIN_PASS\"}" \
     | php -r 'echo json_decode(file_get_contents("php://stdin"))->access_token;'
 }
 
