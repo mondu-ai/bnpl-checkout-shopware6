@@ -13,7 +13,14 @@
             {% block page_account_mondu_apply %}
                 <div class="card mb-4">
                     <div class="card-body">
-                        <img src="{{ asset('bundles/mond1sw6/images/mondu_big.svg', 'asset') }}" alt="Mondu" class="mb-3" style="height: 32px;">
+                        {% if isTradeAccount %}
+                            <img src="{{ asset('bundles/mond1sw6/images/mondu_big.svg', 'asset') }}" alt="Mondu" class="mb-3" style="height: 32px;">
+                        {% else %}
+                            <img src="{{ asset('bundles/mond1sw6/images/onboarding_welcome.png', 'asset') }}"
+                                 alt="{{ 'monduBuyer.apply.welcomeAlt'|trans|striptags }}"
+                                 width="2400" height="1032"
+                                 class="img-fluid rounded-3 mb-3 account-mondu-welcome">
+                        {% endif %}
 
                         <p>{{ (isTradeAccount ? 'monduBuyer.apply.tradeAccountIntro' : 'monduBuyer.apply.intro')|trans|sw_sanitize }}</p>
 

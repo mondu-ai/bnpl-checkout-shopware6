@@ -9,7 +9,8 @@
             "gdprUrl": "https://mondu.ai/fr/gdpr-notification-for-buyers",
             "gdprNotice": "Vous trouverez des informations sur le traitement de vos données personnelles par Mondu GmbH <a href=\"%url%\" target=\"_blank\" rel=\"noopener\">ici</a>.",
             "consentLabel": "J'accepte le traitement de mes données personnelles par Mondu GmbH",
-            "button": "Faire une demande"
+            "button": "Faire une demande",
+            "welcomeAlt": "Bienvenue dans Buy Now Pay Later avec Mondu"
         },
         "state": {
             "pending": "En attente",
