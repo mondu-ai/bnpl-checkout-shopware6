@@ -49,10 +49,18 @@
 
         <div class="payment-method-description">
             <strong>{{ payment.translated.name }}</strong>
-            {% if page.extensions.monduBuyerLimit is defined %}
-                <p class="mondu-buyer-limit-info alert alert-success py-1 px-2 mt-2 mb-0 small">
-                    {{ 'monduBuyer.checkout.availableLimit'|trans({'%amount%': (page.extensions.monduBuyerLimit.get('maxPurchaseValueCents') / 100)|currency})|sw_sanitize }}
-                </p>
+            {# Pay Now is collected from the bank account right away, the purchasing limit does not apply. #}
+            {% if page.extensions.monduBuyerLimit is defined and payment.shortname != 'mondu_pay_now_handler' %}
+                {% set monduBuyerLimit = page.extensions.monduBuyerLimit %}
+                {% set monduLimitInsufficient = monduBuyerLimit.get('insufficient') %}
+                {# The same colours as in the Magento plugin: yellow when the cart is above the available limit, green otherwise. #}
+                <div class="mondu-buyer-limit-info {{ monduLimitInsufficient ? 'mondu-buyer-limit-insufficient' : 'mondu-buyer-limit-sufficient' }} mt-2 small"
+                     style="padding: 8px 12px; border-radius: 4px; color: #1d2128; {{ monduLimitInsufficient ? 'background: #fff4d6; border: 1px solid #f3c74f;' : 'background: #e6f4ea; border: 1px solid transparent;' }}">
+                    {{ 'monduBuyer.checkout.availableLimit'|trans({'%amount%': (monduBuyerLimit.get('maxPurchaseValueCents') / 100)|currency})|sw_sanitize }}
+                    {% if monduLimitInsufficient %}
+                        <div class="mondu-buyer-limit-warning mt-1">{{ 'monduBuyer.checkout.limitInsufficient'|trans|sw_sanitize }}</div>
+                    {% endif %}
+                </div>
             {% endif %}
             {% if payment.translated.description %}
                 {% set paymentDescription = payment.translated.description|replace({ "[url=": "<a target=\"_blank\" href=\"", "]": "\" >", "[/url]": "</a>" }) %}
@@ -70,7 +78,8 @@
     {# Net terms the buyer may choose from, see CheckoutSubscriber::addNetTerms(). #}
     {% set monduNetTermOffer = page.extensions.monduNetTerms is defined ? page.extensions.monduNetTerms.get(payment.id) : null %}
     {% if monduNetTermOffer and payment.id is same as(selectedPaymentMethodId) %}
-        <div class="mondu-net-term mt-2">
+        {# form-check gives the term the same indent as the payment method name and the limit above it. #}
+        <div class="mondu-net-term form-check mt-2">
             {% if monduNetTermOffer.netTerms|length > 1 %}
                 <label class="form-label" for="monduNetTerm{{ payment.id }}">{{ "mondu.checkout.netTerm.label"|trans|sw_sanitize }}</label>
                 <select class="form-select mondu-net-term-select"

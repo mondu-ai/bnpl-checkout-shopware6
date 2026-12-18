@@ -3,14 +3,20 @@
         "title": "Compte Mondu",
         "sidebarLink": "Compte Mondu",
         "apply": {
+            "title": "Demandez un compte Mondu",
             "intro": "Demandez un compte Mondu pour utiliser des moyens de paiement B2B flexibles lors de la commande.",
-            "tradeAccountIntro": "Ouvrez un compte commercial numérique et payez plusieurs commandes avec un seul relevé de facturation.",
             "previouslyDeclined": "Votre demande a été refusée.",
-            "gdprUrl": "https://mondu.ai/fr/gdpr-notification-for-buyers",
             "gdprNotice": "Vous trouverez des informations sur le traitement de vos données personnelles par Mondu GmbH <a href=\"%url%\" target=\"_blank\" rel=\"noopener\">ici</a>.",
             "consentLabel": "J'accepte le traitement de mes données personnelles par Mondu GmbH",
             "button": "Faire une demande",
             "welcomeAlt": "Bienvenue dans Buy Now Pay Later avec Mondu"
+        },
+        "dta": {
+            "title": "Obtenir un compte d'Achats Professionnels",
+            "text": "Effectuez un paiement mensuel simple pour plusieurs commandes de réapprovisionnement et bénéficiez de conditions nettes – sans frais supplémentaires.",
+            "button": "Postulez maintenant",
+            "poweredBy": "Alimenté par",
+            "privacyLink": "<a href=\"%url%\" target=\"_blank\" rel=\"noopener\">informations sur la confidentialité</a>"
         },
         "state": {
             "pending": "En attente",
@@ -40,7 +46,8 @@
             "declined": "Votre demande a été refusée."
         },
         "checkout": {
-            "availableLimit": "Votre limite d'achat Mondu disponible : %amount%"
+            "availableLimit": "Votre limite d'achat Mondu disponible : <strong>%amount%</strong>",
+            "limitInsufficient": "Votre limite d'achat pourrait ne pas suffire pour cette commande."
         }
     }
 }

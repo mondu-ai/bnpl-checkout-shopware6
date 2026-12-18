@@ -222,6 +222,27 @@
         </input-field>
 
         <input-field type="bool">
+            <name>extendedLogs</name>
+            <label>Extended logs</label>
+            <label lang="de-DE">Erweiterte Protokollierung</label>
+            <label lang="nl-NL">Uitgebreide logboeken</label>
+            <label lang="fr-FR">Journaux étendus</label>
+
+            <defaultValue>0</defaultValue>
+            <helpText>When enabled, all informational logs will be recorded. When disabled, only errors will be logged.</helpText>
+            <helpText lang="de-DE">Wenn aktiviert, werden alle Informationsprotokolle aufgezeichnet. Wenn deaktiviert, werden nur Fehler protokolliert.</helpText>
+            <helpText lang="nl-NL">Wanneer ingeschakeld, worden alle informatieve logs opgenomen. Wanneer uitgeschakeld, worden alleen fouten gelogd.</helpText>
+            <helpText lang="fr-FR">Lorsqu'elle est activée, tous les journaux d'information seront enregistrés. Lorsqu'elle est désactivée, seules les erreurs seront journalisées.</helpText>
+        </input-field>
+    </card>
+
+    <card>
+        <title>Buyer Onboarding</title>
+        <title lang="de-DE">Käufer-Onboarding</title>
+        <title lang="nl-NL">Koperonboarding</title>
+        <title lang="fr-FR">Inscription acheteur</title>
+
+        <input-field type="bool">
             <name>buyerOnboardingEnabled</name>
             <label>Enable Mondu buyer onboarding</label>
             <label lang="de-DE">Mondu-Käufer-Onboarding aktivieren</label>
@@ -243,36 +264,20 @@
             <label lang="fr-FR">Type d'inscription acheteur</label>
 
             <defaultValue>hosted_onboarding</defaultValue>
+            <helpText>Hosted Onboarding: the standard Mondu payment methods with the purchasing limit shown to the buyer. Digital Trade Account (DTA): also adds Pay on account (billing statement).</helpText>
+            <helpText lang="de-DE">Hosted Onboarding: die Standard-Zahlungsarten von Mondu mit Anzeige des Einkaufslimits für den Käufer. Digital Trade Account (DTA): zusätzlich Kauf auf Sammelrechnung (Pay on account).</helpText>
+            <helpText lang="nl-NL">Hosted Onboarding: de standaard betaalmethoden van Mondu met weergave van de aankooplimiet voor de koper. Digital Trade Account (DTA): voegt ook betalen op rekening toe (verzamelfactuur).</helpText>
+            <helpText lang="fr-FR">Hosted Onboarding : les moyens de paiement Mondu standard avec affichage de la limite d'achat pour l'acheteur. Digital Trade Account (DTA) : ajoute aussi le paiement sur compte (relevé de facturation).</helpText>
             <options>
                 <option>
                     <id>hosted_onboarding</id>
-                    <name>Buyer onboarding</name>
-                    <name lang="de-DE">Käufer-Onboarding</name>
-                    <name lang="nl-NL">Koperonboarding</name>
-                    <name lang="fr-FR">Inscription acheteur</name>
+                    <name>Hosted Onboarding</name>
                 </option>
                 <option>
                     <id>trade_account</id>
-                    <name>Digital Trade Account</name>
-                    <name lang="de-DE">Digitales Handelskonto</name>
-                    <name lang="nl-NL">Digitale handelsrekening</name>
-                    <name lang="fr-FR">Compte commercial numérique</name>
+                    <name>Digital Trade Account (DTA)</name>
                 </option>
             </options>
-        </input-field>
-
-        <input-field type="bool">
-            <name>extendedLogs</name>
-            <label>Extended logs</label>
-            <label lang="de-DE">Erweiterte Protokollierung</label>
-            <label lang="nl-NL">Uitgebreide logboeken</label>
-            <label lang="fr-FR">Journaux étendus</label>
-
-            <defaultValue>0</defaultValue>
-            <helpText>When enabled, all informational logs will be recorded. When disabled, only errors will be logged.</helpText>
-            <helpText lang="de-DE">Wenn aktiviert, werden alle Informationsprotokolle aufgezeichnet. Wenn deaktiviert, werden nur Fehler protokolliert.</helpText>
-            <helpText lang="nl-NL">Wanneer ingeschakeld, worden alle informatieve logs opgenomen. Wanneer uitgeschakeld, worden alleen fouten gelogd.</helpText>
-            <helpText lang="fr-FR">Lorsqu'elle est activée, tous les journaux d'information seront enregistrés. Lorsqu'elle est désactivée, seules les erreurs seront journalisées.</helpText>
         </input-field>
     </card>
 

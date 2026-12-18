@@ -3,14 +3,20 @@
         "title": "Mondu-Konto",
         "sidebarLink": "Mondu-Konto",
         "apply": {
+            "title": "Beantragen Sie ein Mondu-Konto",
             "intro": "Beantragen Sie ein Mondu-Konto, um flexible B2B-Zahlungsmethoden an der Kasse zu nutzen.",
-            "tradeAccountIntro": "Erhalten Sie ein digitales Handelskonto und bezahlen Sie mehrere Bestellungen mit einer einzigen Sammelrechnung.",
             "previouslyDeclined": "Ihr Antrag wurde abgelehnt.",
-            "gdprUrl": "https://www.mondu.ai/de/datenschutzgrundverordnung-kaeufer/",
             "gdprNotice": "Informationen zur Verarbeitung Ihrer personenbezogenen Daten durch die Mondu GmbH finden Sie <a href=\"%url%\" target=\"_blank\" rel=\"noopener\">hier</a>.",
             "consentLabel": "Ich stimme der Verarbeitung meiner personenbezogenen Daten durch die Mondu GmbH zu",
             "button": "Jetzt beantragen",
             "welcomeAlt": "Willkommen bei Buy Now Pay Later mit Mondu"
+        },
+        "dta": {
+            "title": "Beantragen Sie ein Digitaler Trade Account",
+            "text": "Machen Sie eine einfache monatliche Zahlung für mehrere Nachbestellungen und rechnen Sie mit Nettokonditionen ab – ohne zusätzliche Kosten.",
+            "button": "Jetzt bewerben",
+            "poweredBy": "Angetrieben von",
+            "privacyLink": "<a href=\"%url%\" target=\"_blank\" rel=\"noopener\">Datenschutzhinweise</a>"
         },
         "state": {
             "pending": "Ausstehend",
@@ -40,7 +46,8 @@
             "declined": "Ihr Antrag wurde abgelehnt."
         },
         "checkout": {
-            "availableLimit": "Ihr verfügbares Mondu-Einkaufslimit: %amount%"
+            "availableLimit": "Ihr verfügbares Mondu-Einkaufslimit: <strong>%amount%</strong>",
+            "limitInsufficient": "Ihr Einkaufslimit reicht für diese Bestellung möglicherweise nicht aus."
         }
     }
 }

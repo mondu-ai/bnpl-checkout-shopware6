@@ -145,8 +145,17 @@ class CheckoutSubscriber implements EventSubscriberInterface
             return;
         }
 
-        $event->getPage()->addExtension(self::BUYER_LIMIT_EXTENSION, new ArrayStruct([
+        $page = $event->getPage();
+        $orderTotal = $event instanceof AccountEditOrderPageLoadedEvent
+            ? $page->getOrder()->getAmountTotal()
+            : $page->getCart()->getPrice()->getTotalPrice();
+        $orderTotalCents = (int) round($orderTotal * 100);
+
+        $page->addExtension(self::BUYER_LIMIT_EXTENSION, new ArrayStruct([
             'maxPurchaseValueCents' => $buyer->getMaxPurchaseValueCents(),
+            'orderTotalCents' => $orderTotalCents,
+            // Mondu will likely decline an order above the available limit, so the checkout warns the buyer.
+            'insufficient' => $orderTotalCents > $buyer->getMaxPurchaseValueCents(),
         ]));
     }
 }
