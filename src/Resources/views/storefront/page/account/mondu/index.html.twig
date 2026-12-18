@@ -35,22 +35,6 @@
             .account-mondu-last-updated { margin-top: 20px; color: #999; font-size: 12px; }
             .account-mondu-gdpr { margin: 20px 0; padding: 15px; background: #f5f5f5; border-left: 3px solid #006bb4; font-size: 13px; }
             .account-mondu-gdpr a { color: #006bb4; text-decoration: underline; }
-            .account-mondu-dta { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 30px; padding: 28px 32px; border-radius: 16px; background: #a171f7; color: #fff; }
-            .account-mondu-dta-content { max-width: 480px; }
-            .account-mondu-dta-title { margin: 0 0 10px; color: #fff; font-size: 24px; font-weight: 700; line-height: 1.2; }
-            .account-mondu-dta-text { margin: 0 0 20px; font-size: 15px; line-height: 1.5; }
-            .account-mondu-dta .form-check { margin-bottom: 16px; font-size: 13px; }
-            .account-mondu-dta .form-check-label, .account-mondu-dta .form-check-label a { color: #fff; }
-            .account-mondu-dta .form-check-label a { text-decoration: underline; }
-            .account-mondu-dta-button { display: inline-flex; align-items: center; gap: 12px; padding: 12px 28px; border: 1px solid #e3e5e8; border-radius: 999px; background: #fff; color: #1d2128; font-size: 16px; font-weight: 600; line-height: 1.2; }
-            .account-mondu-dta-button:hover, .account-mondu-dta-button:focus { background: #f4effe; color: #1d2128; }
-            .account-mondu-dta-powered { display: flex; align-items: center; gap: 6px; margin: 12px 0 0 6px; color: rgba(255, 255, 255, .8); font-size: 13px; }
-            .account-mondu-dta-powered img { width: auto; height: 13px; opacity: .8; }
-            .account-mondu-dta-image { flex-shrink: 0; width: 200px; height: auto; }
-            @media (max-width: 640px) {
-                .account-mondu-dta { padding: 22px 20px; }
-                .account-mondu-dta-image { display: none; }
-            }
         </style>
     {% endblock %}
 
@@ -61,33 +45,7 @@
 
         {% if buyerState in ['none', 'initiated'] and isTradeAccount %}
             {% block page_account_mondu_apply_trade_account %}
-                <form method="post" action="{{ path('frontend.account.mondu.apply') }}" class="account-mondu-apply-form account-mondu-dta">
-                    <div class="account-mondu-dta-content">
-                        <h2 class="account-mondu-dta-title">{{ 'monduBuyer.dta.title'|trans|sw_sanitize }}</h2>
-                        <p class="account-mondu-dta-text">{{ 'monduBuyer.dta.text'|trans|sw_sanitize }}</p>
-
-                        <div class="form-check">
-                            <input type="checkbox" class="form-check-input" id="monduGdprConsent" name="gdprConsent" value="1" required>
-                            <label class="form-check-label" for="monduGdprConsent">
-                                {{ 'monduBuyer.apply.consentLabel'|trans|sw_sanitize }}
-                                ({{ 'monduBuyer.dta.privacyLink'|trans({'%url%': monduGdprUrl})|sw_sanitize }})
-                            </label>
-                        </div>
-
-                        <button type="submit" class="btn account-mondu-dta-button" id="monduApplyButton">
-                            <span>{{ 'monduBuyer.dta.button'|trans|sw_sanitize }}</span>
-                            <span aria-hidden="true">&rarr;</span>
-                        </button>
-
-                        <p class="account-mondu-dta-powered mb-0">
-                            <span>{{ 'monduBuyer.dta.poweredBy'|trans|sw_sanitize }}</span>
-                            <img src="{{ asset('bundles/mond1sw6/images/mondu_wordmark_white.svg', 'asset') }}" alt="Mondu" width="64" height="16">
-                        </p>
-                    </div>
-                    <img class="account-mondu-dta-image"
-                         src="{{ asset('bundles/mond1sw6/images/dta_banner.png', 'asset') }}"
-                         alt="" width="200" height="154">
-                </form>
+                {% sw_include '@Mond1SW6/storefront/component/mondu/dta-banner.html.twig' with { monduGdprUrl: monduGdprUrl } %}
             {% endblock %}
         {% elseif buyerState in ['none', 'initiated'] %}
             {% block page_account_mondu_apply %}

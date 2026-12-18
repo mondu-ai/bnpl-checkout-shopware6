@@ -17,5 +17,9 @@
             <argument key="$logger" type="service" id="monolog.logger.mondu"/>
             <tag name="kernel.reset" method="reset"/>
         </service>
+
+        <service id="Mondu\MonduPayment\Components\BuyerOnboarding\Subscriber\AccountOverviewSubscriber">
+            <tag name="kernel.event_subscriber"/>
+        </service>
     </services>
 </container>

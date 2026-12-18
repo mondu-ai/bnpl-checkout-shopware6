@@ -1,0 +1,66 @@
+{#
+    Digital Trade Account banner, the same as in the Magento plugin.
+    With monduDtaLink it links to the Mondu account page (account dashboard),
+    without it it holds the consent and the apply button (Mondu account page, needs monduGdprUrl).
+#}
+{% set monduDtaLink = monduDtaLink ?? false %}
+
+{% block component_mondu_dta_banner_styles %}
+    <style>
+        .account-mondu-dta { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 30px; padding: 28px 32px; border-radius: 16px; background: #a171f7; color: #fff; }
+        .account-mondu-dta-content { max-width: 480px; }
+        .account-mondu-dta-title { margin: 0 0 10px; color: #fff; font-size: 24px; font-weight: 700; line-height: 1.2; }
+        .account-mondu-dta-text { margin: 0 0 20px; font-size: 15px; line-height: 1.5; }
+        .account-mondu-dta .form-check { margin-bottom: 16px; font-size: 13px; }
+        .account-mondu-dta .form-check-label, .account-mondu-dta .form-check-label a { color: #fff; }
+        .account-mondu-dta .form-check-label a { text-decoration: underline; }
+        .account-mondu-dta-button, .account-mondu-dta-button:visited { display: inline-flex; align-items: center; gap: 12px; padding: 12px 28px; border: 1px solid #e3e5e8; border-radius: 999px; background: #fff; color: #1d2128; font-size: 16px; font-weight: 600; line-height: 1.2; text-decoration: none; }
+        .account-mondu-dta-button:hover, .account-mondu-dta-button:focus { background: #f4effe; color: #1d2128; text-decoration: none; }
+        .account-mondu-dta-powered { display: flex; align-items: center; gap: 6px; margin: 12px 0 0 6px; color: rgba(255, 255, 255, .8); font-size: 13px; }
+        .account-mondu-dta-powered img { width: auto; height: 13px; opacity: .8; }
+        .account-mondu-dta-image { flex-shrink: 0; width: 200px; height: auto; }
+        @media (max-width: 640px) {
+            .account-mondu-dta { padding: 22px 20px; }
+            .account-mondu-dta-image { display: none; }
+        }
+    </style>
+{% endblock %}
+
+{% block component_mondu_dta_banner %}
+    {% set monduDtaTag = monduDtaLink ? 'div' : 'form' %}
+    <{{ monduDtaTag }} class="account-mondu-dta{% if not monduDtaLink %} account-mondu-apply-form{% endif %}"
+        {% if not monduDtaLink %}method="post" action="{{ path('frontend.account.mondu.apply') }}"{% endif %}>
+        <div class="account-mondu-dta-content">
+            <h2 class="account-mondu-dta-title">{{ 'monduBuyer.dta.title'|trans|sw_sanitize }}</h2>
+            <p class="account-mondu-dta-text">{{ 'monduBuyer.dta.text'|trans|sw_sanitize }}</p>
+
+            {% if monduDtaLink %}
+                <a href="{{ path('frontend.account.mondu.page') }}" class="account-mondu-dta-button" id="monduDtaLink">
+                    <span>{{ 'monduBuyer.dta.button'|trans|sw_sanitize }}</span>
+                    <span aria-hidden="true">&rarr;</span>
+                </a>
+            {% else %}
+                <div class="form-check">
+                    <input type="checkbox" class="form-check-input" id="monduGdprConsent" name="gdprConsent" value="1" required>
+                    <label class="form-check-label" for="monduGdprConsent">
+                        {{ 'monduBuyer.apply.consentLabel'|trans|sw_sanitize }}
+                        ({{ 'monduBuyer.dta.privacyLink'|trans({'%url%': monduGdprUrl})|sw_sanitize }})
+                    </label>
+                </div>
+
+                <button type="submit" class="btn account-mondu-dta-button" id="monduApplyButton">
+                    <span>{{ 'monduBuyer.dta.button'|trans|sw_sanitize }}</span>
+                    <span aria-hidden="true">&rarr;</span>
+                </button>
+            {% endif %}
+
+            <p class="account-mondu-dta-powered mb-0">
+                <span>{{ 'monduBuyer.dta.poweredBy'|trans|sw_sanitize }}</span>
+                <img src="{{ asset('bundles/mond1sw6/images/mondu_wordmark_white.svg', 'asset') }}" alt="Mondu" width="64" height="16">
+            </p>
+        </div>
+        <img class="account-mondu-dta-image"
+             src="{{ asset('bundles/mond1sw6/images/dta_banner.png', 'asset') }}"
+             alt="" width="200" height="154">
+    </{{ monduDtaTag }}>
+{% endblock %}

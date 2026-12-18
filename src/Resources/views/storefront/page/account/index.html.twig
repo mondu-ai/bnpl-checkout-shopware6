@@ -1,0 +1,12 @@
+{% sw_extends '@Storefront/storefront/page/account/index.html.twig' %}
+
+{% block page_account_overview_welcome %}
+    {{ parent() }}
+
+    {# Digital Trade Account banner until the customer has applied, see AccountOverviewSubscriber. #}
+    {% if page.extensions.monduDtaBanner is defined %}
+        <div class="account-mondu-dashboard-banner">
+            {% sw_include '@Mond1SW6/storefront/component/mondu/dta-banner.html.twig' with { monduDtaLink: true } %}
+        </div>
+    {% endif %}
+{% endblock %}
